@@ -82,19 +82,22 @@ public class RewardsController : Controller
         try
         {
             var payload = new CreateRewardRequest
-            {
-                Name = form.Name.Trim(),
-                Title = form.Name.Trim(),
-                ShortTitle = form.Name.Trim(),
-                Description = form.Description?.Trim(),
-                Point = form.Point ?? 0,
-                Status = string.IsNullOrWhiteSpace(form.Status) ? "Active" : form.Status.Trim(),
-                CreateDate = DateTime.UtcNow,
-                ExpireDate = form.ExpireDate,
-                Image = string.IsNullOrWhiteSpace(form.Image) ? null : form.Image.Trim(),
-                TnC = string.IsNullOrWhiteSpace(form.TnC) ? null : form.TnC.Trim(),
-                Category = "Voucher"
-            };
+{
+    Name = form.Name.Trim(),
+    Title = form.Name.Trim(),
+    SubTitle = "",
+    ShortTitle = form.Name.Trim(),
+    Description = form.Description?.Trim() ?? "",
+    DescriptionIOS = form.Description?.Trim() ?? "",
+    Point = form.Point ?? 0,
+    Status = string.IsNullOrWhiteSpace(form.Status) ? "Active" : form.Status.Trim(),
+    CreateDate = DateTime.UtcNow,
+    ExpireDate = form.ExpireDate,
+    Image = form.Image?.Trim() ?? "",
+    ImageByte = "",
+    TnC = form.TnC?.Trim() ?? "",
+    Category = "Voucher"
+};
 
             var (ok, message) = await _api.CreateVoucherAsync(payload, form.DiscountAmount.Trim(), ct);
             TempData[ok ? "Success" : "Error"] = message;
@@ -167,19 +170,22 @@ public class RewardsController : Controller
         try
         {
             var payload = new CreateRewardRequest
-            {
-                Name = form.Name.Trim(),
-                Title = form.Name.Trim(),
-                ShortTitle = form.Name.Trim(),
-                Description = form.Description?.Trim(),
-                Point = form.Point ?? 0,
-                Status = string.IsNullOrWhiteSpace(form.Status) ? "Active" : form.Status.Trim(),
-                Category = string.IsNullOrWhiteSpace(form.Category) ? "Reward" : form.Category.Trim(),
-                CreateDate = DateTime.UtcNow,
-                ExpireDate = form.ExpireDate,
-                Image = string.IsNullOrWhiteSpace(form.Image) ? null : form.Image.Trim(),
-                TnC = string.IsNullOrWhiteSpace(form.TnC) ? null : form.TnC.Trim()
-            };
+{
+    Name = form.Name.Trim(),
+    Title = form.Name.Trim(),
+    SubTitle = "",
+    ShortTitle = form.Name.Trim(),
+    Description = form.Description?.Trim() ?? "",
+    DescriptionIOS = form.Description?.Trim() ?? "",
+    Point = form.Point ?? 0,
+    Status = string.IsNullOrWhiteSpace(form.Status) ? "Active" : form.Status.Trim(),
+    CreateDate = DateTime.UtcNow,
+    ExpireDate = form.ExpireDate,
+    Image = form.Image?.Trim() ?? "",
+    ImageByte = "",
+    TnC = form.TnC?.Trim() ?? "",
+    Category = "Voucher"
+};
 
             var (ok, message) = await _api.CreateRewardAsync(payload, ct);
             TempData[ok ? "Success" : "Error"] = message;

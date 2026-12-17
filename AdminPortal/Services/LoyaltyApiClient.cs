@@ -383,9 +383,32 @@ public class LoyaltyApiClient
     }
 
     private static string TrimError(string body)
+{
+    if (string.IsNullOrWhiteSpace(body)) return "No error details returned.";
+    var clean = body.Trim();
+
+    if (clean.StartsWith('{'))
     {
-        if (string.IsNullOrWhiteSpace(body)) return "No error details returned.";
-        var clean = body.Trim();
-        return clean.Length > 180 ? clean[..180] + "..." : clean;
+        try
+        {
+            using var doc = JsonDocument.Parse(clean);
+            if (doc.RootElement.TryGetProperty("errors", out var errors) &&
+                errors.ValueKind == JsonValueKind.Object)
+            {
+                var parts = new List<string>();
+                foreach (var prop in errors.EnumerateObject())
+                {
+                    var msgs = prop.Value.ValueKind == JsonValueKind.Array
+                        ? string.Join(", ", prop.Value.EnumerateArray().Select(x => x.GetString()))
+                        : prop.Value.GetRawText();
+                    parts.Add($"{prop.Name}: {msgs}");
+                }
+                if (parts.Count > 0) return string.Join(" | ", parts);
+            }
+        }
+        catch { }
     }
+
+    return clean.Length > 300 ? clean[..300] + "..." : clean;
+}
 }
