@@ -1,0 +1,108 @@
+$accent: #ff6347;
+.floatBar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--ion-safe-area-bottom, 0px) + 12px);
+  height: 64px;
+  padding-bottom: 0;
+  contain: none;
+  overflow: visible;
+  --background: transparent;     // the white shape is drawn by .tabBg
+  --border: none;
+}
+/* white bar with the notch and rounded ends */
+.tabBg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.12));   // the shadow follows the curve
+  .side  { flex: 1; background: #fff; }
+  .left  { border-radius: 22px 0 0 22px; }
+  .right { border-radius: 0 22px 22px 0; }
+  .mid {
+    width: 140px;
+    display: flex;
+    flex-direction: column;
+    svg   { display: block; fill: #fff; }
+    .fill { flex: 1; background: #fff; }
+  }
+}
+/* normal tabs */
+ion-tab-button {
+  --background: transparent;
+  --ripple-color: transparent;
+  --color: #9a9a9a;
+  --color-selected: #{$accent};
+  z-index: 1;
+  ion-icon  { font-size: 22px; }
+  ion-label { font-size: 11px; font-weight: 500; margin-top: 2px; }
+}
+ion-tab-button::part(native) {
+  overflow: visible;             // stops Ionic cutting off the raised circle
+}
+.iconWrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+ion-tab-button.tab-selected:not(.centerTab) {
+  .iconWrap {
+    background: $accent;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 99, 71, 0.4);
+  }
+  ion-label { font-weight: 700; }
+}
+/* centre circle */
+.centerBtn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff9a3c, #ff3d3d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-18px);
+  box-shadow: 0 6px 14px rgba(255, 61, 61, 0.45);
+  transition: transform 0.2s ease;
+  ion-icon { font-size: 28px; color: #fff; }
+}
+.centerTab.tab-selected .centerBtn {
+  transform: translateY(-18px) scale(1.08);
+}
+.centerTab:active .centerBtn {
+  transform: translateY(-18px) scale(0.92);
+}
+
+ion-modal.bottom-sheet {
+  --border-radius: 28px;
+  --background: white;
+  --box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.15);
+  --backdrop-opacity: 0.5;
+}
+
+ion-modal.bottom-sheet::part(handle) {
+  width: 100px;
+  height: 6px;
+  border-radius: 3px;
+  background: #888888;
+}
+
+.sheet-content .tag {
+  display: inline-block;
+  margin: 20px;
+  padding: 4px 15px;
+  border-radius: 100px;
+  background: #88b8ff;
+  color: rgb(53, 52, 52);
+  font-size: 20px;
+  font-weight: 600;
+}

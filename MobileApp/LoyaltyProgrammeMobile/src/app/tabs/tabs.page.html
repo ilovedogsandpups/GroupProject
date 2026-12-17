@@ -1,0 +1,60 @@
+<ion-tabs (ionTabsDidChange)="selected = $event.tab">
+<ion-tab-bar slot="bottom" class="floatBar">
+
+<div class="tabBg">
+<div class="side left"></div>
+<div class="mid">
+<svg width="140" height="64" viewBox="0 0 140 64">
+<path d="M0,0 C18,0 30,4 30,14 A40,40 0 0 0 110,14 C110,4 122,0 140,0 V64 H0 Z" />
+</svg>
+<div class="fill"></div>
+</div>
+<div class="side right"></div>
+</div>
+
+<ion-tab-button tab="home">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'home' ? 'home' : 'home-outline'"></ion-icon>
+</div>
+<ion-label>Home</ion-label>
+</ion-tab-button>
+<ion-tab-button tab="vouchers">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'vouchers' ? 'ticket' : 'ticket-outline'"></ion-icon>
+</div>
+<ion-label>Vouchers</ion-label>
+</ion-tab-button>
+<ion-tab-button class="centerTab" (click)="IsSheetOpen = true">
+<div class="centerBtn">
+<ion-icon name="qr-code"></ion-icon>
+</div>
+</ion-tab-button>
+<ion-tab-button tab="transactions">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'transactions' ? 'receipt' : 'receipt-outline'"></ion-icon>
+</div>
+<ion-label>History</ion-label>
+</ion-tab-button>
+<ion-tab-button tab="profile">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'profile' ? 'person' : 'person-outline'"></ion-icon>
+</div>
+<ion-label>Profile</ion-label>
+</ion-tab-button>
+</ion-tab-bar>
+</ion-tabs>
+
+<ion-modal
+  class="bottom-sheet"
+  [isOpen]="IsSheetOpen"
+  (didDismiss)="IsSheetOpen = false"
+  [initialBreakpoint]="0.7"
+  [breakpoints]="[0, 0.5, 0.9]"
+  [handle]="true"
+>
+  <ng-template>
+    <div class="sheet-content">
+      <span class="tag">QR Code</span>
+    </div>
+  </ng-template>
+</ion-modal>
