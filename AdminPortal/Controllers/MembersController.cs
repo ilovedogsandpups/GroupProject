@@ -91,19 +91,19 @@ public class MembersController : Controller
 
         try
         {
-            var payload = new NewMemberRequest
-            {
-                Id = 0,
-                Name = form.Name.Trim(),
-                Email = form.Email.Trim(),
-                PhoneNumber = form.PhoneNumber.Trim(),
-                BirthDate = string.IsNullOrWhiteSpace(form.BirthDate) ? null : form.BirthDate.Trim(),
-                Tier = string.IsNullOrWhiteSpace(form.Tier) ? "Member" : form.Tier.Trim(),
-                AccountStatus = string.IsNullOrWhiteSpace(form.AccountStatus) ? "Active" : form.AccountStatus.Trim(),
-                Password = form.Password,
-                EmailSubcribe = "false",
-                NotificationStatus = "Active"
-            };
+           var payload = new NewMemberRequest
+{
+    Name = form.Name.Trim(),
+    Email = form.Email?.Trim() ?? "",
+    PhoneNumber = form.PhoneNumber.Trim(),
+    BirthDate = form.BirthDate?.Trim() ?? "",
+    ReferralBy = "",
+    Password = form.Password?.Trim() ?? "",
+    Tier = string.IsNullOrWhiteSpace(form.Tier) ? "Member" : form.Tier.Trim(),
+    AccountStatus = string.IsNullOrWhiteSpace(form.AccountStatus) ? "Active" : form.AccountStatus.Trim(),
+    EmailSubcribe = "No",
+    NotificationStatus = "Active"
+};
 
             var (ok, message) = await _api.CreateMemberAsync(payload, ct);
             TempData[ok ? "Success" : "Error"] = message;

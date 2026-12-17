@@ -50,19 +50,29 @@ public class LoyaltyApiClient
     }
 
     public async Task<(bool Ok, string Message)> CreateMemberAsync(NewMemberRequest payload, CancellationToken ct = default)
+{
+    var json = JsonSerializer.Serialize(payload, JsonOpts);
+    using var content = new StringContent(json, Encoding.UTF8, "application/json");
+    using var response = await _http.PostAsync("/api/ManageMember/CreateMember", content, ct);
+    var body = await response.Content.ReadAsStringAsync(ct);
+
+    if (!response.IsSuccessStatusCode)
     {
-        var json = JsonSerializer.Serialize(payload, JsonOpts);
-        using var content = new StringContent(json, Encoding.UTF8, "application/json");
-        using var response = await _http.PostAsync("/api/ManageMember/CreateMember", content, ct);
-        var body = await response.Content.ReadAsStringAsync(ct);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            return (false, $"Failed to create member (HTTP {(int)response.StatusCode}): {TrimError(body)}");
-        }
-
-        return (true, $"Member \"{payload.Name}\" added.");
+        return (false, $"Failed to create member (HTTP {(int)response.StatusCode}): {TrimError(body)}");
     }
+
+    var cleanBody = body.Trim().Trim('"');
+    if (cleanBody.Contains("already exist", StringComparison.OrdinalIgnoreCase) ||
+        cleanBody.Contains("duplicate", StringComparison.OrdinalIgnoreCase) ||
+        cleanBody.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
+        cleanBody.Contains("invalid", StringComparison.OrdinalIgnoreCase) ||
+        cleanBody.Contains("error", StringComparison.OrdinalIgnoreCase))
+    {
+        return (false, cleanBody);
+    }
+
+    return (true, $"Member \"{payload.Name}\" added.");
+}
 
     public async Task<(bool Ok, string Message)> EditMemberAsync(MemberParamRequest payload, CancellationToken ct = default)
     {
