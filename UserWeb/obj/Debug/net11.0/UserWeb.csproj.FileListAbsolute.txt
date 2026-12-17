@@ -1,6 +1,5 @@
 C:\MobileApp\GroupProject\UserWeb\bin\Debug\net11.0\appsettings.Development.json
 C:\MobileApp\GroupProject\UserWeb\bin\Debug\net11.0\appsettings.json
-C:\MobileApp\GroupProject\UserWeb\bin\Debug\net11.0\appsettings.Local.example.json
 C:\MobileApp\GroupProject\UserWeb\bin\Debug\net11.0\appsettings.Local.json
 C:\MobileApp\GroupProject\UserWeb\bin\Debug\net11.0\UserWeb.staticwebassets.runtime.json
 C:\MobileApp\GroupProject\UserWeb\bin\Debug\net11.0\UserWeb.staticwebassets.endpoints.json
@@ -79,7 +78,6 @@ C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\UserWeb.pdb
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\UserWeb.genruntimeconfig.cache
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\ref\UserWeb.dll
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\UserWeb.csproj.Up2Date
-C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\mjisz6sf47-{0}-k568a2nu7p-k568a2nu7p.gz
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\b1eew0f8zg-{0}-tur1u5bf20-tur1u5bf20.gz
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\m9ywyfm3cs-{0}-1yw10rbj6d-1yw10rbj6d.gz
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\tp1uqt33gv-{0}-iyxtrf9n29-iyxtrf9n29.gz
@@ -112,3 +110,4 @@ C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\nnzezl525g-{0}-d6
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\4qkl8x1a8v-{0}-m9qm4tazc0-m9qm4tazc0.gz
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\0e0owa4ur5-{0}-jjsuc0puko-jjsuc0puko.gz
 C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\i6oevd2b3k-{0}-9vr69e8ynj-9vr69e8ynj.gz
+C:\MobileApp\GroupProject\UserWeb\obj\Debug\net11.0\compressed\mjisz6sf47-{0}-e5vybyvwuf-e5vybyvwuf.gz
