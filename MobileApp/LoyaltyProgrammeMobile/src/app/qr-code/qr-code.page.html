@@ -1,13 +1,64 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>qr-code</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="qr-page-content">
+  <div class="page-header">
+    <h1>Member QR Code</h1>
+    <p>Show this unique QR code to the cashier to collect or redeem points</p>
+  </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">qr-code</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="page-body">
+    <div class="qr-card">
+      <div class="qr-top">
+        <span class="badge">{{ isExpired ? 'Expired' : 'Active QR' }}</span>
+        <span class="timer-pill" [class.expired]="isExpired">
+          <ion-icon name="time-outline"></ion-icon>
+          {{ isExpired ? 'Expired' : formattedCountdown }}
+        </span>
+      </div>
+
+      <div class="qr-box">
+        @if (isLocked) {
+          <div class="locked-box">
+            <ion-icon name="finger-print-outline"></ion-icon>
+            <span>Verification Required</span>
+            <ion-button size="small" class="overlay-regen-btn" (click)="ensureVerifiedAndLoad()">
+              Unlock QR Code
+            </ion-button>
+          </div>
+        } @else if (qrDataUrl) {
+          <img [src]="qrDataUrl" alt="Member QR Code" [class.blurred]="isExpired" />
+        } @else {
+          <ion-spinner name="crescent"></ion-spinner>
+        }
+
+        @if (!isLocked && isExpired) {
+          <div class="expired-overlay">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            <span>QR Expired</span>
+            <ion-button size="small" class="overlay-regen-btn" (click)="regenerateQrCode()">
+              <ion-icon name="refresh-outline" slot="start"></ion-icon>
+              Generate New QR
+            </ion-button>
+          </div>
+        }
+      </div>
+
+      <div class="phone-number">{{ phoneNumber }}</div>
+      <span class="phone-hint">Unique ID: {{ qrToken }}</span>
+
+      <div class="countdown-bar">
+        <div class="countdown-fill" [style.width.%]="progressPercent"></div>
+      </div>
+      <p class="countdown-note">
+        @if (isExpired) {
+          This QR code expired after 2 minutes. Generate a new one to continue.
+        } @else {
+          Expires in <strong>{{ countdown }}s</strong> — every QR code is unique
+        }
+      </p>
+
+      <ion-button expand="block" class="refresh-btn" (click)="regenerateQrCode()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        {{ isExpired ? 'Generate New QR Code' : 'Refresh New QR Code' }}
+      </ion-button>
+    </div>
+  </div>
 </ion-content>

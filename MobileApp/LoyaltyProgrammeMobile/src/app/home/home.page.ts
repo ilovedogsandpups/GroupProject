@@ -8,6 +8,7 @@ import {
   PointTransactionItem,
   VoucherItem,
 } from '../services/loyalty.service';
+import { Unlock } from '../services/unlock';
 
 @Component({
   selector: 'app-home',
@@ -17,6 +18,7 @@ import {
 })
 export class HomePage implements OnInit {
   private readonly loyaltyService = inject(LoyaltyService);
+  private readonly unlock = inject(Unlock);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -80,7 +82,11 @@ export class HomePage implements OnInit {
     this.router.navigateByUrl('/tabs/transactions');
   }
 
-  openQrPage(): void {
-    this.router.navigateByUrl('/tabs/qr-code');
+  async openQrPage(): Promise<void> {
+    const verified = await this.unlock.verifyForQr();
+    if (!verified) {
+      return;
+    }
+    this.router.navigateByUrl('/tabs/qr-code', { state: { biometricVerified: true } });
   }
 }
