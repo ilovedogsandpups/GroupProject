@@ -1,0 +1,80 @@
+﻿@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Loyalty Rewards";
+    var toastSuccess = TempData["Success"]?.ToString();
+    var toastError = TempData["Error"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle · Loyalty Rewards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(isAuthenticated ? "is-app" : "is-auth")">
+    @if (isAuthenticated)
+    {
+        <header class="site-header">
+            <div class="site-header__inner">
+                <a asp-controller="Home" asp-action="Index" class="brand-link">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">Loyalty Rewards</span>
+                </a>
+
+                <nav class="header-nav" aria-label="Customer navigation">
+                    <a asp-controller="Home" asp-action="Index"
+                       class="nav-link @(currentAction == "Index" ? "is-active" : "")">Home</a>
+                    <a asp-controller="Home" asp-action="Profile"
+                       class="nav-link @(currentAction == "Profile" ? "is-active" : "")">Profile</a>
+                    <form method="post" asp-controller="Account" asp-action="Logout" class="logout-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="nav-link nav-logout">Log out</button>
+                    </form>
+                </nav>
+            </div>
+        </header>
+    }
+
+    <main class="@(isAuthenticated ? "app-container" : "auth-container")">
+        @RenderBody()
+    </main>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite">
+        @if (!string.IsNullOrWhiteSpace(toastSuccess))
+        {
+            <div class="toast toast-success" data-auto-dismiss="4500">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <span>@toastSuccess</span>
+                <button type="button" class="toast-close" aria-label="Dismiss">&times;</button>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(toastError))
+        {
+            <div class="toast toast-error" data-auto-dismiss="6500">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>@toastError</span>
+                <button type="button" class="toast-close" aria-label="Dismiss">&times;</button>
+            </div>
+        }
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
