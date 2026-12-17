@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { RefresherCustomEvent } from '@ionic/angular/lazy';
+import { LoyaltyService, PointTransactionItem } from '../services/loyalty.service';
 
 @Component({
   selector: 'app-transactions',
@@ -7,10 +9,58 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class TransactionsPage implements OnInit {
+  private readonly loyaltyService = inject(LoyaltyService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  constructor() { }
+  transactions: PointTransactionItem[] = [];
+  filter: 'all' | 'earn' | 'redeem' = 'all';
+  isLoading = true;
 
-  ngOnInit() {
+  get filteredTransactions(): PointTransactionItem[] {
+    if (this.filter === 'all') {
+      return this.transactions;
+    }
+    return this.transactions.filter((t) => t.type === this.filter);
   }
 
+  get totalEarned(): number {
+    return this.transactions
+      .filter((t) => t.points > 0)
+      .reduce((sum, t) => sum + t.points, 0);
+  }
+
+  get totalRedeemed(): number {
+    return this.transactions
+      .filter((t) => t.points < 0)
+      .reduce((sum, t) => sum + Math.abs(t.points), 0);
+  }
+
+  ngOnInit(): void {
+    this.loadHistory();
+  }
+
+  ionViewWillEnter(): void {
+    this.loadHistory();
+  }
+
+  loadHistory(done?: () => void): void {
+    const phone = this.loyaltyService.getMemberPhone();
+    this.loyaltyService.getPointTransactions(phone).subscribe({
+      next: (items) => {
+        this.transactions = items;
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        done?.();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        done?.();
+      },
+    });
+  }
+
+  handleRefresh(event: RefresherCustomEvent): void {
+    this.loadHistory(() => event.target.complete());
+  }
 }
