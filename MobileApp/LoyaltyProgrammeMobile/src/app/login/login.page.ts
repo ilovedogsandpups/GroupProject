@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { LoyaltyService } from '../services/loyalty.service';
 
 export type LoginMethod = 'email' | 'phone';
 
@@ -13,6 +14,7 @@ export type LoginMethod = 'email' | 'phone';
 })
 export class LoginPage {
   private readonly authService = inject(AuthService);
+  private readonly loyaltyService = inject(LoyaltyService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -73,6 +75,8 @@ export class LoginPage {
         const data = res as {
           SuccessToken?: string;
           token?: string;
+          PhoneNumber?: string;
+          phoneNumber?: string;
           status?: boolean;
           Status?: boolean;
           message?: string;
@@ -95,6 +99,13 @@ export class LoginPage {
         const token = data?.SuccessToken || data?.token;
         if (token) {
           this.authService.setToken(token);
+        }
+        if (this.loginMethod === 'phone') {
+          this.loyaltyService.setMemberPhone(value);
+        } else if (data?.PhoneNumber || data?.phoneNumber) {
+          this.loyaltyService.setMemberPhone(data.PhoneNumber || data.phoneNumber || '');
+        } else if (this.loginMethod === 'email') {
+          this.loyaltyService.loadMemberByEmail(value).subscribe();
         }
         this.router.navigateByUrl('/tabs', { replaceUrl: true });
         this.cdr.detectChanges();
