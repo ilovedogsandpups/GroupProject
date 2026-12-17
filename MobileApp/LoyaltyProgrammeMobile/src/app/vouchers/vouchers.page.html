@@ -1,13 +1,152 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>vouchers</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="vouchers-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh vouchers..."></ion-refresher-content>
+  </ion-refresher>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">vouchers</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="page-header">
+    <h1>Vouchers</h1>
+    <p>Tap any voucher to view details</p>
+
+    <ion-segment
+      [value]="activeTab"
+      (ionChange)="activeTab = $any($event.detail.value)"
+      class="voucher-segment"
+    >
+      <ion-segment-button value="all">
+        <ion-label>All ({{ allVouchers.length }})</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="mine">
+        <ion-label>My Vouchers ({{ myVouchers.length }})</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="page-body">
+    <div class="status-filter-row">
+      <button
+        type="button"
+        class="filter-chip"
+        [class.active]="statusFilter === 'all'"
+        (click)="setStatusFilter('all')"
+      >
+        All ({{ baseVouchers.length }})
+      </button>
+      <button
+        type="button"
+        class="filter-chip"
+        [class.active]="statusFilter === 'active'"
+        (click)="setStatusFilter('active')"
+      >
+        Active ({{ activeCount }})
+      </button>
+      <button
+        type="button"
+        class="filter-chip expired-chip"
+        [class.active]="statusFilter === 'expired'"
+        (click)="setStatusFilter('expired')"
+      >
+        Expired ({{ expiredCount }})
+      </button>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Loading vouchers...</span>
+      </div>
+    } @else if (displayedVouchers.length === 0) {
+      <div class="empty-card">
+        <ion-icon name="ticket-outline"></ion-icon>
+        <h3>No Vouchers Available</h3>
+        <p>Check back later for new restaurant rewards and offers.</p>
+      </div>
+    } @else {
+      <div class="card-list">
+        @for (voucher of displayedVouchers; track voucher.id) {
+          <button type="button" class="list-card" (click)="openDetail(voucher)">
+            <div class="card-icon">
+              <ion-icon name="ticket-outline"></ion-icon>
+            </div>
+            <div class="card-info">
+              <span class="card-title">{{ voucher.name }}</span>
+              <span class="card-sub">
+                Expires: {{ voucher.expiryDate }}
+                @if (voucher.isExpired) {
+                  • <strong class="expired-text">Expired</strong>
+                }
+              </span>
+            </div>
+            <div class="card-right">
+              @if (voucher.pointsRequired) {
+                <span class="pts-pill">{{ voucher.pointsRequired }} pts</span>
+              } @else if (voucher.discountText) {
+                <span class="pts-pill">{{ voucher.discountText }}</span>
+              }
+              <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <ion-modal
+    [isOpen]="!!selectedVoucher"
+    (didDismiss)="closeDetail()"
+    [initialBreakpoint]="1"
+    [breakpoints]="[0, 1]"
+    [handle]="true"
+    class="voucher-modal"
+  >
+    <ng-template>
+      @if (selectedVoucher) {
+        <div class="modal-body" [class.has-bg]="!!selectedVoucher.imageUrl">
+          @if (selectedVoucher.imageUrl) {
+            <img [src]="selectedVoucher.imageUrl" alt="" class="modal-bg-img" />
+          }
+          <div class="modal-foreground">
+            @if (!selectedVoucher.imageUrl) {
+              <div class="modal-badge">
+                <ion-icon name="ticket"></ion-icon>
+              </div>
+            }
+            <h2>{{ selectedVoucher.name }}</h2>
+            <p class="modal-desc">{{ selectedVoucher.description }}</p>
+
+            <div class="detail-grid">
+              <div class="detail-row">
+                <span class="detail-label">Expiry Date</span>
+                <span class="detail-val">{{ selectedVoucher.expiryDate }}</span>
+              </div>
+              @if (selectedVoucher.pointsRequired) {
+                <div class="detail-row">
+                  <span class="detail-label">Points Required</span>
+                  <span class="detail-val">{{ selectedVoucher.pointsRequired }} pts</span>
+                </div>
+              }
+              @if (selectedVoucher.code) {
+                <div class="detail-row">
+                  <span class="detail-label">Voucher Code</span>
+                  <span class="detail-val code">{{ selectedVoucher.code }}</span>
+                </div>
+              }
+              <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span
+                  class="detail-val status"
+                  [class.expired]="(selectedVoucher.status || '').toLowerCase() === 'expired'"
+                >
+                  {{ selectedVoucher.status || 'Active' }}
+                </span>
+              </div>
+            </div>
+
+            <ion-button expand="block" class="close-btn" (click)="closeDetail()">
+              Close
+            </ion-button>
+          </div>
+        </div>
+      }
+    </ng-template>
+  </ion-modal>
 </ion-content>
