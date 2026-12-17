@@ -277,7 +277,20 @@ public class LoyaltyApiClient
         }
 
         var points = ReadInt(obj, "Point", "RewardPoint", "Points", "TotalAssignStamp");
-        var amount = ReadDecimal(obj, "GrandAmount", "Amount", "TopupAmount", "AmountMemberSpend", "DiscountAmount");
+        var subtotal = ReadDecimal(obj, "Amount", "AmountMemberSpend");
+        var discount = ReadDecimal(obj, "DiscountAmount");
+        var total = ReadDecimal(obj, "GrandAmount", "Amount", "TopupAmount", "AmountMemberSpend");
+        var paymentMethod = ReadString(obj, "PaymentMethod");
+        var status = ReadString(obj, "Status");
+        if (string.IsNullOrWhiteSpace(status))
+        {
+            var isPaid = ReadString(obj, "IsPaid");
+            if (string.Equals(isPaid, "true", StringComparison.OrdinalIgnoreCase) || isPaid == "1")
+            {
+                status = "Paid";
+            }
+        }
+        var merchantId = ReadString(obj, "MerchantId", "Merchant_Id");
         var reference = ReadString(obj, "ReferenceNumber", "PointRecordId", "SpendId", "TopUpId", "AssignRecordId", "StampTransactionRecordID", "Id");
         var staff = ReadString(obj, "StaffName");
 
@@ -287,7 +300,12 @@ public class LoyaltyApiClient
             Description = description,
             TypeLabel = typeText,
             Points = points,
-            Amount = amount,
+            SubtotalAmount = subtotal,
+            DiscountAmount = discount,
+            Amount = total,
+            PaymentMethod = paymentMethod,
+            Status = status,
+            MerchantId = merchantId,
             Reference = reference,
             StaffName = staff
         };

@@ -79,7 +79,12 @@ public class HistoryItemViewModel
     public string Description { get; set; } = "Transaction";
     public string TypeLabel { get; set; } = "Activity";
     public int? Points { get; set; }
+    public decimal? SubtotalAmount { get; set; }
+    public decimal? DiscountAmount { get; set; }
     public decimal? Amount { get; set; }
+    public string? PaymentMethod { get; set; }
+    public string? Status { get; set; }
+    public string? MerchantId { get; set; }
     public string? Reference { get; set; }
     public string? StaffName { get; set; }
 }

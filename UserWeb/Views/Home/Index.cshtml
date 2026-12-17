@@ -3,6 +3,7 @@
     ViewData["Title"] = "Home";
     var points = Model.Member?.Point ?? 0;
     var tier = string.IsNullOrWhiteSpace(Model.Member?.Tier) ? "Member" : Model.Member!.Tier!;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
 
     string? ResolveImageSrc(UserWeb.Models.RewardDto item)
     {
@@ -80,7 +81,7 @@
     <div class="panel history-panel">
         <div class="panel-head">
             <h2>Transaction history</h2>
-            <span class="panel-meta">Newest first</span>
+            <span class="panel-meta">Click any row for receipt</span>
         </div>
 
         @if (Model.History.Count == 0)
@@ -105,15 +106,30 @@
                             <th>Date</th>
                             <th>Transaction</th>
                             <th class="col-right">Points</th>
+                            <th class="col-right">Receipt</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in Model.History)
                         {
-                            <tr>
-                                <td class="tabular text-muted date-col">
-                                    @(item.Date.HasValue ? item.Date.Value.ToString("dd MMM, h:mm tt") : "—")
-                                </td>
+                            var dateLabel = item.Date.HasValue ? item.Date.Value.ToString("dd MMM yyyy, h:mm tt") : "—";
+                            var shortDate = item.Date.HasValue ? item.Date.Value.ToString("dd MMM, h:mm tt") : "—";
+                            <tr class="history-row js-open-receipt"
+                                data-date="@dateLabel"
+                                data-description="@item.Description"
+                                data-type="@item.TypeLabel"
+                                data-reference="@(item.Reference ?? "")"
+                                data-member="@Model.DisplayName"
+                                data-phone="@Model.PhoneNumber"
+                                data-merchant="@(item.MerchantId ?? "")"
+                                data-staff="@(item.StaffName ?? "")"
+                                data-method="@(item.PaymentMethod ?? "")"
+                                data-status="@(item.Status ?? "")"
+                                data-subtotal="@(item.SubtotalAmount?.ToString("0.00", inv) ?? "")"
+                                data-discount="@(item.DiscountAmount?.ToString("0.00", inv) ?? "")"
+                                data-amount="@(item.Amount?.ToString("0.00", inv) ?? "")"
+                                data-points="@(item.Points?.ToString(inv) ?? "")">
+                                <td class="tabular text-muted date-col">@shortDate</td>
                                 <td>
                                     <span class="tx-title">@item.Description</span>
                                     @if (item.Amount.HasValue && item.Amount.Value > 0)
@@ -133,6 +149,17 @@
                                     {
                                         <span class="text-muted">—</span>
                                     }
+                                </td>
+                                <td class="col-right">
+                                    <button type="button" class="btn-receipt" aria-label="View digital receipt for @item.Description">
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                            <line x1="8" y1="7" x2="16" y2="7" />
+                                            <line x1="8" y1="11" x2="16" y2="11" />
+                                            <line x1="8" y1="15" x2="12" y2="15" />
+                                        </svg>
+                                        <span>View</span>
+                                    </button>
                                 </td>
                             </tr>
                         }
@@ -199,3 +226,106 @@
         </div>
     }
 </section>
+
+<!-- Digital Receipt Modal -->
+<div class="modal-overlay" id="receiptModal" aria-hidden="true">
+    <div class="receipt-card" id="receiptSheet" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+        <div class="receipt-top">
+            <div class="receipt-brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+                    </svg>
+                </span>
+                <div>
+                    <h2 id="receiptTitle">Digital Receipt</h2>
+                    <span class="receipt-type" id="rcpType">Transaction</span>
+                </div>
+            </div>
+            <button type="button" class="receipt-close receipt-no-print" data-close-receipt aria-label="Close receipt">&times;</button>
+        </div>
+
+        <div class="receipt-status-wrap is-hidden" id="rcpStatusRow">
+            <span class="receipt-status" id="rcpStatus">Paid</span>
+        </div>
+
+        <div class="receipt-divider"></div>
+
+        <dl class="receipt-meta">
+            <div class="receipt-row is-hidden" id="rcpRefRow">
+                <dt>Reference</dt>
+                <dd class="tabular" id="rcpRef"></dd>
+            </div>
+            <div class="receipt-row">
+                <dt>Date &amp; time</dt>
+                <dd class="tabular" id="rcpDate"></dd>
+            </div>
+            <div class="receipt-row">
+                <dt>Customer</dt>
+                <dd id="rcpMember"></dd>
+            </div>
+            <div class="receipt-row">
+                <dt>Phone</dt>
+                <dd class="tabular" id="rcpPhone"></dd>
+            </div>
+            <div class="receipt-row is-hidden" id="rcpMerchantRow">
+                <dt>Merchant</dt>
+                <dd id="rcpMerchant"></dd>
+            </div>
+            <div class="receipt-row is-hidden" id="rcpStaffRow">
+                <dt>Staff</dt>
+                <dd id="rcpStaff"></dd>
+            </div>
+        </dl>
+
+        <div class="receipt-divider"></div>
+
+        <div class="receipt-item">
+            <span class="receipt-item__label">Description</span>
+            <strong id="rcpDescription">Transaction</strong>
+        </div>
+
+        <dl class="receipt-totals is-hidden" id="rcpTotalsBlock">
+            <div class="receipt-row is-hidden" id="rcpSubtotalRow">
+                <dt>Subtotal</dt>
+                <dd class="tabular" id="rcpSubtotal"></dd>
+            </div>
+            <div class="receipt-row is-hidden" id="rcpDiscountRow">
+                <dt>Discount</dt>
+                <dd class="tabular receipt-discount" id="rcpDiscount"></dd>
+            </div>
+            <div class="receipt-row receipt-row--grand is-hidden" id="rcpAmountRow">
+                <dt>Total</dt>
+                <dd class="tabular" id="rcpAmount"></dd>
+            </div>
+            <div class="receipt-row is-hidden" id="rcpMethodRow">
+                <dt>Payment method</dt>
+                <dd id="rcpMethod"></dd>
+            </div>
+        </dl>
+
+        <div class="receipt-points-box is-hidden" id="rcpPointsBox">
+            <span>Loyalty points</span>
+            <strong class="tabular" id="rcpPoints">+0 pts</strong>
+        </div>
+
+        <div class="receipt-divider"></div>
+
+        <p class="receipt-footer-note">
+            RM1 = 1 point (rounded down)<br />
+            Thank you for dining with us!
+        </p>
+
+        <div class="receipt-actions receipt-no-print">
+            <button type="button" class="btn btn-ghost" data-close-receipt>Close</button>
+            <button type="button" class="btn btn-primary" id="btnPrintReceipt">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                <span>Print / Save PDF</span>
+            </button>
+        </div>
+    </div>
+</div>
