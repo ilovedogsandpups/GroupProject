@@ -1,4 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
+import { AuthService } from '../services/auth.service';
+import { LoyaltyService, MemberDetailsModel } from '../services/loyalty.service';
+import { Unlock } from '../services/unlock';
 
 @Component({
   selector: 'app-profile',
@@ -7,10 +12,197 @@ import { Component, OnInit } from '@angular/core';
   standalone: false,
 })
 export class ProfilePage implements OnInit {
+  private readonly loyaltyService = inject(LoyaltyService);
+  private readonly authService = inject(AuthService);
+  private readonly unlock = inject(Unlock);
+  private readonly router = inject(Router);
+  private readonly toastCtrl = inject(ToastController);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  constructor() { }
+  member: MemberDetailsModel | null = null;
+  miniQrDataUrl = '';
+  isLoading = true;
+  isLogoutModalOpen = false;
 
-  ngOnInit() {
+  get displayName(): string {
+    return this.member?.Name?.trim() || 'Pang Yi Xiang';
   }
 
+  get displayEmail(): string {
+    return this.member?.Email?.trim() || 'yixiang090122@gmail.com';
+  }
+
+  get displayPhone(): string {
+    return this.member?.PhoneNumber?.trim() || this.loyaltyService.getMemberPhone();
+  }
+
+  get displayBirthday(): string {
+    return this.member?.BirthDate?.trim() || '22 JAN 2009';
+  }
+
+  get points(): number {
+    return this.member?.Point ?? 0;
+  }
+
+  get currentTier(): string {
+    if (this.member?.Tier?.trim()) {
+      return this.member.Tier.trim();
+    }
+    if (this.points >= 2000) return 'Gold';
+    if (this.points >= 1000) return 'Medium';
+    return 'Beginner';
+  }
+
+  get nextTierTarget(): number {
+    if (this.points >= 2000) return 5000;
+    if (this.points >= 1000) return 2000;
+    return 1000;
+  }
+
+  get nextTierName(): string {
+    if (this.points >= 2000) return 'Platinum';
+    if (this.points >= 1000) return 'Gold';
+    return 'Medium';
+  }
+
+  get pointsToNext(): number {
+    return Math.max(0, this.nextTierTarget - this.points);
+  }
+
+  get tierProgressPercent(): number {
+    return Math.min(100, Math.round((this.points / this.nextTierTarget) * 100));
+  }
+
+  get referralCode(): string {
+    return (this.member?.ReferralCode?.trim() || '0A4H8').toUpperCase();
+  }
+
+  get referralChars(): string[] {
+    return this.referralCode.split('');
+  }
+
+  get avatarUrl(): string | null {
+    return this.loyaltyService.resolveApiImageUrl(
+      this.member?.Image,
+      this.member?.ImageByte
+    );
+  }
+
+  ngOnInit(): void {
+    this.loadProfile();
+  }
+
+  ionViewWillEnter(): void {
+    this.loadProfile();
+  }
+
+  async loadProfile(done?: () => void): Promise<void> {
+    const phone = this.loyaltyService.getMemberPhone();
+    this.miniQrDataUrl = await this.loyaltyService.generateQrDataUrl(phone);
+    this.cdr.detectChanges();
+
+    this.loyaltyService.getMemberDetails(phone).subscribe({
+      next: (data) => {
+        this.member = data;
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        done?.();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.cdr.detectChanges();
+        done?.();
+      },
+    });
+  }
+
+  handleRefresh(event: RefresherCustomEvent): void {
+    this.loadProfile(() => event.target.complete());
+  }
+
+  async openQrCode(): Promise<void> {
+    const verified = await this.unlock.verifyForQr();
+    if (!verified) {
+      return;
+    }
+    this.router.navigateByUrl('/tabs/qr-code', { state: { biometricVerified: true } });
+  }
+
+  openEditProfile(): void {
+    this.router.navigateByUrl('/edit-profile');
+  }
+
+  openSettings(): void {
+    this.router.navigateByUrl('/settings');
+  }
+
+  openTierLevel(): void {
+    this.router.navigateByUrl('/tier-level');
+  }
+
+  openNotifications(): void {
+    this.router.navigateByUrl('/notifications');
+  }
+
+  openVouchers(): void {
+    this.router.navigateByUrl('/tabs/vouchers');
+  }
+
+  openHistory(): void {
+    this.router.navigateByUrl('/tabs/transactions');
+  }
+
+  async copyReferralCode(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.referralCode);
+      await this.showToast(`Referral code ${this.referralCode} copied!`);
+    } catch {
+      await this.showToast(`Referral code: ${this.referralCode}`);
+    }
+  }
+
+  async shareReferralCode(): Promise<void> {
+    const text = `Join our Loyalty Programme using my referral code ${this.referralCode} to earn bonus points & rewards!`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Loyalty Referral Code', text });
+        return;
+      } catch {
+        // User dismissed share sheet; fall back to copy
+      }
+    }
+    await this.copyReferralCode();
+  }
+
+  async showInfoToast(message: string): Promise<void> {
+    await this.showToast(message);
+  }
+
+  openLogoutConfirm(): void {
+    this.isLogoutModalOpen = true;
+    this.cdr.detectChanges();
+  }
+
+  closeLogoutConfirm(): void {
+    this.isLogoutModalOpen = false;
+    this.cdr.detectChanges();
+  }
+
+  confirmLogout(): void {
+    this.isLogoutModalOpen = false;
+    this.authService.logout();
+    this.loyaltyService.clearMemberSession();
+    this.router.navigateByUrl('/login', { replaceUrl: true });
+    this.cdr.detectChanges();
+  }
+
+  private async showToast(message: string): Promise<void> {
+    const toast = await this.toastCtrl.create({
+      message,
+      duration: 2000,
+      position: 'bottom',
+      color: 'dark',
+    });
+    await toast.present();
+  }
 }

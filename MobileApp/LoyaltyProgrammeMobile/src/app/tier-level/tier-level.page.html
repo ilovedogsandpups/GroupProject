@@ -1,13 +1,69 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>tierLevel</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="tier-content">
+  <div class="page-header">
+    <div class="top-bar">
+      <button type="button" class="back-btn" (click)="goBack()" aria-label="Back">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <h1>Tier Level</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">tierLevel</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <div class="page-body">
+    <div class="current-tier-card">
+      <div class="tier-badge-row">
+        <div class="medal-icon">
+          <ion-icon name="ribbon"></ion-icon>
+        </div>
+        <div>
+          <span class="sub">Current Membership</span>
+          <h2>{{ currentTier }} Level</h2>
+        </div>
+      </div>
+
+      <div class="pts-row">
+        <span class="pts-val">{{ points | number }}</span>
+        <span class="pts-unit">Points</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" [style.width.%]="progressPercent"></div>
+      </div>
+
+      <p class="progress-note">
+        @if (points >= 5000) {
+          You have reached the highest Platinum tier!
+        } @else {
+          Earn <strong>{{ pointsToNext | number }}</strong> more points to reach {{ nextTierName }} level
+        }
+      </p>
+    </div>
+
+    <div class="section-title">ALL MEMBERSHIP TIERS</div>
+    <div class="tiers-list">
+      @for (tier of tiers; track tier.name) {
+        <div class="tier-card" [class.active]="currentTier.toLowerCase() === tier.name.toLowerCase()">
+          <div class="tier-head">
+            <div class="tier-dot" [style.background]="tier.color">
+              <ion-icon [name]="isTierUnlocked(tier) ? 'checkmark' : 'lock-closed'"></ion-icon>
+            </div>
+            <div class="tier-info">
+              <span class="tier-name">{{ tier.name }}</span>
+              <span class="tier-range">
+                {{ tier.maxPoints ? (tier.minPoints | number) + ' – ' + (tier.maxPoints | number) + ' pts' : (tier.minPoints | number) + '+ pts' }}
+              </span>
+            </div>
+            @if (currentTier.toLowerCase() === tier.name.toLowerCase()) {
+              <span class="current-pill">Current</span>
+            }
+          </div>
+          <ul class="perks-list">
+            @for (perk of tier.perks; track perk) {
+              <li>{{ perk }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </div>
 </ion-content>

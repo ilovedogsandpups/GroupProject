@@ -1,0 +1,213 @@
+.tier-content {
+  --background: #f2f7f5;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #0d3b32 0%, #0f5c4d 55%, #168068 100%);
+  padding: calc(var(--ion-safe-area-top, 16px) + 14px) 18px 66px;
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+  color: #ffffff;
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .back-btn {
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .spacer {
+    width: 38px;
+  }
+}
+
+.page-body {
+  padding: 0 20px 40px;
+  margin-top: -46px;
+}
+
+.current-tier-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.12);
+  margin-bottom: 22px;
+
+  .tier-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .medal-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0d3b32, #168068);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 24px;
+    }
+  }
+
+  .sub {
+    display: block;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .pts-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 10px;
+
+    .pts-val {
+      font-size: 32px;
+      font-weight: 800;
+      color: #0d3b32;
+    }
+
+    .pts-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+  }
+
+  .progress-track {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d3b32, #168068);
+      border-radius: 999px;
+    }
+  }
+
+  .progress-note {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #6b7280;
+  margin: 0 0 12px 4px;
+}
+
+.tiers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tier-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.05);
+  border: 2px solid transparent;
+
+  &.active {
+    border-color: #0f5c4d;
+  }
+
+  .tier-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .tier-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+
+  .tier-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    .tier-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .tier-range {
+      font-size: 12px;
+      color: #6b7280;
+    }
+  }
+
+  .current-pill {
+    background: #e6f4f0;
+    color: #0f5c4d;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .perks-list {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1.6;
+  }
+}

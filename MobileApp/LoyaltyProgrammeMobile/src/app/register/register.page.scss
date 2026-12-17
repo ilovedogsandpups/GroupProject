@@ -1,5 +1,5 @@
 .auth-content {
-  --background: #f6f8fc;
+  --background: #f2f7f5;
 }
 
 .auth-wrapper {
@@ -21,11 +21,11 @@
     height: 56px;
     margin: 0 auto 14px;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--ion-color-primary, #3880ff), #5b6cff);
+    background: linear-gradient(135deg, #0d3b32 0%, #0f5c4d 55%, #168068 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 24px rgba(56, 128, 255, 0.25);
+    box-shadow: 0 10px 24px rgba(15, 92, 77, 0.28);
 
     ion-icon {
       font-size: 26px;
@@ -221,8 +221,9 @@
 }
 
 .submit-btn {
+  --background: linear-gradient(135deg, #0d3b32 0%, #0f5c4d 55%, #168068 100%);
   --border-radius: 12px;
-  --box-shadow: 0 6px 18px rgba(56, 128, 255, 0.25);
+  --box-shadow: 0 6px 18px rgba(15, 92, 77, 0.28);
   height: 48px;
   font-weight: 600;
   font-size: 15px;
@@ -237,7 +238,7 @@
   .link-btn {
     border: none;
     background: transparent;
-    color: var(--ion-color-primary, #3880ff);
+    color: #0f5c4d;
     font-weight: 600;
     margin-left: 4px;
     cursor: pointer;

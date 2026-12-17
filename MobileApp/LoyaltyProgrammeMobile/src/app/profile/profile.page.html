@@ -1,13 +1,182 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>profile</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="profile-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh profile..."></ion-refresher-content>
+  </ion-refresher>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">profile</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <!-- Curved Gradient Header -->
+  <div class="profile-header">
+    <div class="header-row">
+      <h1>My Profile</h1>
+      <div class="header-actions">
+        <button type="button" class="icon-circle" (click)="openNotifications()" aria-label="Notifications">
+          <ion-icon name="notifications-outline"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <!-- Overlapping Member & Tier Progress Card -->
+    <div class="member-card">
+      <div class="member-top" (click)="openEditProfile()">
+        <div class="avatar-ring">
+          @if (avatarUrl) {
+            <img [src]="avatarUrl" alt="Profile photo" />
+          } @else {
+            <ion-icon name="person"></ion-icon>
+          }
+        </div>
+
+        <div class="member-meta">
+          <div class="name-row">
+            <h2>{{ displayName }}</h2>
+            <ion-icon name="create-outline" class="edit-hint"></ion-icon>
+          </div>
+          <div class="meta-line">
+            <ion-icon name="gift-outline"></ion-icon>
+            <span>{{ displayBirthday }}</span>
+          </div>
+          <div class="meta-line">
+            <ion-icon name="call-outline"></ion-icon>
+            <span>{{ displayPhone }}</span>
+          </div>
+          <div class="meta-line">
+            <ion-icon name="mail-outline"></ion-icon>
+            <span>{{ displayEmail }}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="mini-qr-btn"
+          (click)="$event.stopPropagation(); openQrCode()"
+          aria-label="Open QR Code"
+        >
+          @if (miniQrDataUrl) {
+            <img [src]="miniQrDataUrl" alt="Member QR" />
+          } @else {
+            <ion-icon name="qr-code-outline"></ion-icon>
+          }
+        </button>
+      </div>
+
+      <button type="button" class="tier-banner" (click)="openTierLevel()">
+        <div class="tier-top">
+          <div>
+            <span class="tier-pts">{{ points | number }}</span>
+            <span class="tier-label">Points / <strong>{{ currentTier }}</strong> level</span>
+          </div>
+          <ion-icon name="chevron-forward-outline"></ion-icon>
+        </div>
+        <div class="tier-progress-track">
+          <div class="tier-progress-fill" [style.width.%]="tierProgressPercent"></div>
+        </div>
+        <span class="tier-hint">
+          {{ pointsToNext | number }} points more to reach {{ nextTierName }} level
+        </span>
+      </button>
+    </div>
+
+    <!-- Referral Card -->
+    <div class="referral-card">
+      <p>Share to your family &amp; friends to get more points &amp; discounts!</p>
+      <div class="code-row">
+        <div class="code-boxes">
+          @for (ch of referralChars; track $index) {
+            <span class="code-char">{{ ch }}</span>
+          }
+        </div>
+        <button type="button" class="copy-btn" (click)="copyReferralCode()" aria-label="Copy referral code">
+          <ion-icon name="copy-outline"></ion-icon>
+        </button>
+      </div>
+      <ion-button expand="block" class="share-btn" (click)="shareReferralCode()">
+        Share
+      </ion-button>
+    </div>
+
+    <!-- Account Settings Menu Card -->
+    <div class="section-label">ACCOUNT</div>
+    <div class="menu-card">
+      <button type="button" class="menu-row" (click)="openVouchers()">
+        <div class="menu-icon">
+          <ion-icon name="ticket-outline"></ion-icon>
+        </div>
+        <span class="menu-title">My Vouchers</span>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </button>
+
+      <button type="button" class="menu-row" (click)="openHistory()">
+        <div class="menu-icon">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <span class="menu-title">Point History</span>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </button>
+
+      <button type="button" class="menu-row" (click)="openSettings()">
+        <div class="menu-icon">
+          <ion-icon name="settings-outline"></ion-icon>
+        </div>
+        <span class="menu-title">Settings</span>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </button>
+
+      <button
+        type="button"
+        class="menu-row"
+        (click)="showInfoToast('Feedback feature coming soon!')"
+      >
+        <div class="menu-icon">
+          <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+        </div>
+        <span class="menu-title">Feedback</span>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </button>
+
+      <button
+        type="button"
+        class="menu-row"
+        (click)="showInfoToast('Need help? Contact support@xcode.com.my')"
+      >
+        <div class="menu-icon">
+          <ion-icon name="help-circle-outline"></ion-icon>
+        </div>
+        <span class="menu-title">Help &amp; Support</span>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </button>
+    </div>
+
+    <!-- Log Out Button -->
+    <button type="button" class="logout-btn" (click)="openLogoutConfirm()">
+      <ion-icon name="log-out-outline"></ion-icon>
+      <span>Log Out</span>
+    </button>
+  </div>
+
+  <!-- Log Out Confirmation Modal -->
+  <ion-modal
+    [isOpen]="isLogoutModalOpen"
+    (didDismiss)="closeLogoutConfirm()"
+    class="logout-confirm-modal"
+  >
+    <ng-template>
+      <div class="confirm-dialog">
+        <div class="confirm-icon">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </div>
+        <h3>Log Out</h3>
+        <p>Are you sure you want to log out of your account?</p>
+
+        <div class="confirm-actions">
+          <button type="button" class="btn-cancel" (click)="closeLogoutConfirm()">
+            Cancel
+          </button>
+          <button type="button" class="btn-confirm" (click)="confirmLogout()">
+            Log Out
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
 </ion-content>
