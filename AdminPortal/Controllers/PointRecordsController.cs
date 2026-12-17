@@ -1,9 +1,10 @@
 using AdminPortal.Models;
 using AdminPortal.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace AdminPortal.Controllers;
-
+[Authorize]
 public class PointRecordsController : Controller
 {
     private readonly LoyaltyApiClient _api;

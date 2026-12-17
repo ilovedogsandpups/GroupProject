@@ -284,6 +284,51 @@ public class LoyaltyApiClient
 
     // ---------- JSON Helpers ----------
 
+    // ---------- Admin Auth ----------
+
+    public async Task<(bool Ok, AdminUserDto? User, string Message)> VerifyAdminUserAsync(
+        string username,
+        string password,
+        CancellationToken ct = default)
+    {
+        var url =
+            $"/api/JWTToken/GetUser?username={Uri.EscapeDataString(username.Trim())}" +
+            $"&password={Uri.EscapeDataString(password)}";
+
+        using var response = await _http.GetAsync(url, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized ||
+            response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return (false, null, "Invalid admin username or password.");
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return (false, null, $"Login failed (HTTP {(int)response.StatusCode}): {TrimError(body)}");
+        }
+
+        var user = ParseSingle<AdminUserDto>(body);
+        if (user is null || string.IsNullOrWhiteSpace(user.UserName))
+        {
+            return (false, null, "Invalid admin username or password.");
+        }
+
+        if (!string.Equals(user.UserName.Trim(), username.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, null, "Invalid admin username or password.");
+        }
+
+        if (!string.IsNullOrEmpty(user.Password) &&
+            !string.Equals(user.Password, password, StringComparison.Ordinal))
+        {
+            return (false, null, "Invalid admin username or password.");
+        }
+
+        return (true, user, "Signed in.");
+    }
+
     private static List<T> ParseList<T>(string rawBody)
     {
         var trimmed = rawBody.Trim();

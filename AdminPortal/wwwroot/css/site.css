@@ -1044,6 +1044,139 @@ code {
     justify-content: center;
   }
 }
+body.is-auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 18% 18%, rgba(22, 160, 133, 0.24), transparent 44%), radial-gradient(circle at 84% 82%, rgba(245, 158, 11, 0.14), transparent 40%), linear-gradient(160deg, #0f2c27 0%, #081a17 100%);
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 32px 28px;
+  box-shadow: 0 28px 64px -16px rgba(8, 26, 23, 0.34);
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.auth-brand h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.auth-brand p {
+  margin: 4px 0 0;
+  color: #5a6e69;
+  font-size: 14px;
+}
+
+.brand-mark--lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-footnote {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: #819590;
+  text-align: center;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.alert-danger {
+  background: #fdecea;
+  border-color: #f5c2be;
+  color: #b42318;
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 10px;
+}
+
+.sidebar-user__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(45, 212, 191, 0.2);
+  color: #5eead4;
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.sidebar-user__copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+.sidebar-user__copy strong {
+  font-size: 13.5px;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-user__copy span {
+  font-size: 11.5px;
+  color: rgba(226, 240, 236, 0.72);
+}
+
+.logout-form {
+  margin: 0 0 10px;
+}
+
+.sidebar-logout {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 240, 236, 0.72);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.sidebar-logout:hover {
+  background: rgba(180, 35, 24, 0.22);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
 @media (max-width: 960px) {
   .sidebar {
     position: fixed;

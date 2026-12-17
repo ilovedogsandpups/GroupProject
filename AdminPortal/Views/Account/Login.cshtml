@@ -1,0 +1,55 @@
+@model AdminPortal.Models.AdminLoginViewModel
+@{
+    ViewData["Title"] = "Admin sign in";
+}
+
+<section class="auth-card">
+    <div class="auth-brand">
+        <span class="brand-mark brand-mark--lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+        </span>
+        <div>
+            <h1>Admin Portal</h1>
+            <p>Sign in to manage members, point records, vouchers, and rewards.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert @(Model.MissingCredentials ? "alert-warning" : "alert-danger")" role="alert">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <div>
+                <strong>@(Model.MissingCredentials ? "Local setup needed" : "Sign-in failed")</strong>
+                <p>@Model.ErrorMessage</p>
+            </div>
+        </div>
+    }
+
+    <form method="post" asp-action="Login" class="auth-form js-submit-lock">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+        <div class="field">
+            <label for="adminUserName">Username</label>
+            <input type="text" id="adminUserName" name="UserName" value="@Model.UserName" required autocomplete="username" placeholder="Enter admin username" />
+        </div>
+
+        <div class="field">
+            <label for="adminPassword">Password</label>
+            <input type="password" id="adminPassword" name="Password" required autocomplete="current-password" placeholder="Enter password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Log in</span>
+        </button>
+    </form>
+
+    <p class="auth-footnote">Verified against the shared Loyalty API.</p>
+</section>
