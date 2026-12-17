@@ -90,7 +90,7 @@ public class JwtTokenService
             try
             {
                 using var doc = JsonDocument.Parse(trimmed);
-                var candidates = new[] { "token", "accessToken", "access_token", "jwt", "jwtToken", "data" };
+                var candidates = new[] { "SuccessToken", "token", "accessToken", "access_token", "jwt", "jwtToken", "data" };
                 foreach (var prop in doc.RootElement.EnumerateObject())
                 {
                     if (candidates.Contains(prop.Name, StringComparer.OrdinalIgnoreCase) &&
