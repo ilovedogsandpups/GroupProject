@@ -1,76 +1,48 @@
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace AdminPortal.Services;
 
 public class JwtAuthHandler : DelegatingHandler
 {
-    private readonly JwtTokenService _tokenService;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public JwtAuthHandler(JwtTokenService tokenService)
+    public JwtAuthHandler(IHttpContextAccessor httpContextAccessor)
     {
-        _tokenService = tokenService;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
-        var retryCopy = await CloneRequestAsync(request, cancellationToken);
+        var httpContext = _httpContextAccessor.HttpContext;
+        var token = httpContext?.User?.FindFirst("JwtToken")?.Value;
 
-        var token = await _tokenService.GetTokenAsync(forceRefresh: false, cancellationToken);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            Console.WriteLine($"[JWT DEBUG] {request.RequestUri} -> NO TOKEN IN COOKIE (Authenticated: {httpContext?.User?.Identity?.IsAuthenticated})");
+        }
+        else
+        {
+            var cleanToken = token.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? token["Bearer ".Length..].Trim()
+                : token.Trim();
+
+            var preview = cleanToken.Length > 25 ? cleanToken[..25] + "..." : cleanToken;
+            Console.WriteLine($"[JWT DEBUG] {request.RequestUri} -> Sending token (len={cleanToken.Length}): {preview}");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cleanToken);
+        }
 
         var response = await base.SendAsync(request, cancellationToken);
 
-        if (response.StatusCode != HttpStatusCode.Unauthorized)
+        if (response.StatusCode == HttpStatusCode.Unauthorized && httpContext is not null)
         {
-            retryCopy.Dispose();
-            return response;
+            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
 
-        response.Dispose();
-        _tokenService.ClearToken();
-
-        var freshToken = await _tokenService.GetTokenAsync(forceRefresh: true, cancellationToken);
-        retryCopy.Headers.Authorization = new AuthenticationHeaderValue("Bearer", freshToken);
-
-        var retryResponse = await base.SendAsync(retryCopy, cancellationToken);
-        retryCopy.Dispose();
-        return retryResponse;
-    }
-
-    private static async Task<HttpRequestMessage> CloneRequestAsync(
-        HttpRequestMessage request,
-        CancellationToken ct)
-    {
-        var clone = new HttpRequestMessage(request.Method, request.RequestUri)
-        {
-            Version = request.Version,
-            VersionPolicy = request.VersionPolicy
-        };
-
-        if (request.Content is not null)
-        {
-            var bytes = await request.Content.ReadAsByteArrayAsync(ct);
-            var contentClone = new ByteArrayContent(bytes);
-            foreach (var header in request.Content.Headers)
-            {
-                contentClone.Headers.TryAddWithoutValidation(header.Key, header.Value);
-            }
-            clone.Content = contentClone;
-        }
-
-        foreach (var header in request.Headers)
-        {
-            clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
-        }
-
-        foreach (var option in request.Options)
-        {
-            clone.Options.Set(new HttpRequestOptionsKey<object?>(option.Key), option.Value);
-        }
-
-        return clone;
+        return response;
     }
 }

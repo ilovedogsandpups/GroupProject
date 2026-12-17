@@ -1,98 +1,62 @@
 using System.Text.Json;
-using AdminPortal.Models;
-using Microsoft.Extensions.Options;
 
 namespace AdminPortal.Services;
 
 public class JwtTokenService
 {
     private readonly HttpClient _http;
-    private readonly LoyaltyApiOptions _options;
-    private readonly SemaphoreSlim _lock = new(1, 1);
-    private string? _cachedToken;
 
-    public JwtTokenService(HttpClient http, IOptions<LoyaltyApiOptions> options)
+    public JwtTokenService(HttpClient http)
     {
         _http = http;
-        _options = options.Value;
     }
 
-    public bool HasCredentials =>
-        !string.IsNullOrWhiteSpace(_options.JwtUserName) &&
-        !string.IsNullOrWhiteSpace(_options.JwtPassword);
+    public bool HasCredentials => true;
 
-    public async Task<string> GetTokenAsync(bool forceRefresh = false, CancellationToken ct = default)
+    public async Task<(bool Ok, string? Token, string Message)> RequestTokenAsync(
+        string username,
+        string password,
+        CancellationToken ct = default)
     {
-        if (!forceRefresh && !string.IsNullOrWhiteSpace(_cachedToken))
+        var url =
+            $"/api/JWTToken/Post?UserName={Uri.EscapeDataString(username.Trim())}" +
+            $"&Password={Uri.EscapeDataString(password)}";
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, url);
+        using var response = await _http.SendAsync(request, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+
+        if (!response.IsSuccessStatusCode)
         {
-            return _cachedToken;
+            return (false, null, "Invalid username or password.");
         }
 
-        await _lock.WaitAsync(ct);
-        try
+        var token = ExtractToken(body);
+        if (string.IsNullOrWhiteSpace(token))
         {
-            if (!forceRefresh && !string.IsNullOrWhiteSpace(_cachedToken))
-            {
-                return _cachedToken;
-            }
-
-            if (!HasCredentials)
-            {
-                throw new InvalidOperationException(
-                    "JWT credentials are missing. Add JwtUserName and JwtPassword to AdminPortal/appsettings.Local.json.");
-            }
-
-            var url =
-                $"/api/JWTToken/Post?UserName={Uri.EscapeDataString(_options.JwtUserName)}" +
-                $"&Password={Uri.EscapeDataString(_options.JwtPassword)}";
-
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
-            using var response = await _http.SendAsync(request, ct);
-            var body = await response.Content.ReadAsStringAsync(ct);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new InvalidOperationException(
-                    $"Failed to obtain JWT token (HTTP {(int)response.StatusCode}). Check your credentials in appsettings.Local.json.");
-            }
-
-            var token = ExtractToken(body);
-            if (string.IsNullOrWhiteSpace(token))
-            {
-                throw new InvalidOperationException(
-                    "JWT endpoint succeeded, but the response did not contain a readable token.");
-            }
-
-            _cachedToken = token;
-            return _cachedToken;
+            return (false, null, "Login succeeded, but no JWT token was returned.");
         }
-        finally
-        {
-            _lock.Release();
-        }
+
+        return (true, token, "Signed in.");
     }
-
-    public void ClearToken() => _cachedToken = null;
 
     private static string? ExtractToken(string rawBody)
     {
         var trimmed = rawBody.Trim();
         if (string.IsNullOrEmpty(trimmed)) return null;
 
-        // Case 1: JSON string token e.g. "eyJhbGci..."
         if (trimmed.StartsWith('"') && trimmed.EndsWith('"'))
         {
             try { return JsonSerializer.Deserialize<string>(trimmed)?.Trim(); }
             catch { return trimmed.Trim('"'); }
         }
 
-        // Case 2: JSON object e.g. { "token": "eyJ..." }
         if (trimmed.StartsWith('{'))
         {
             try
             {
                 using var doc = JsonDocument.Parse(trimmed);
-                var candidates = new[] { "token", "accessToken", "access_token", "jwt", "jwtToken", "data" };
+                var candidates = new[] { "SuccessToken", "token", "accessToken", "access_token", "jwt", "jwtToken", "data" };
                 foreach (var prop in doc.RootElement.EnumerateObject())
                 {
                     if (candidates.Contains(prop.Name, StringComparer.OrdinalIgnoreCase) &&
@@ -108,7 +72,6 @@ public class JwtTokenService
             }
         }
 
-        // Case 3: Plain-text JWT
         return trimmed;
     }
 }

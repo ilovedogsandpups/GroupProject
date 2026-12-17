@@ -1,13 +1,10 @@
-using AdminPortal.Models;
 using AdminPortal.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
-
-builder.Services.Configure<LoyaltyApiOptions>(builder.Configuration.GetSection("LoyaltyApi"));
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
