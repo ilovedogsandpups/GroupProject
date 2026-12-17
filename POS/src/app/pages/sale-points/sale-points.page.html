@@ -1,0 +1,60 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/find-customer" color="light"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-customer">
+        <span class="pos-avatar header-avatar">{{ customerInitial }}</span>
+        <span>{{ customer?.Name || 'Customer' }}</span>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="pos-container">
+    <div *ngIf="errorMessage" class="pos-error-banner">{{ errorMessage }}</div>
+
+    <form (ngSubmit)="onConfirm()" class="pos-card">
+      <label class="pos-label" for="amountInput">Amount (RM)</label>
+      <ion-input
+        id="amountInput"
+        name="amount"
+        type="number"
+        inputmode="decimal"
+        step="0.01"
+        min="0.01"
+        placeholder="0.00"
+        [(ngModel)]="amount"
+        [disabled]="isLoading"
+        class="pos-input-field"
+      ></ion-input>
+
+      <label class="pos-label">Points (RM1 = 1 point, rounded down)</label>
+      <div class="points-preview">{{ calculatedPoints }}</div>
+
+      <label class="pos-label" for="staffPasswordInput">Staff password</label>
+      <ion-input
+        id="staffPasswordInput"
+        name="staffPassword"
+        type="password"
+        placeholder="Enter staff password"
+        [(ngModel)]="staffPassword"
+        [disabled]="isLoading"
+        class="pos-input-field"
+      ></ion-input>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        color="primary"
+        [disabled]="isLoading"
+        class="ion-margin-top"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+        {{ isLoading ? 'Processing...' : 'Confirm' }}
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

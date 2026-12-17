@@ -1,0 +1,8 @@
+- Merchant Login
+- Customer details after scanning
+- Find customer by phone
+- Key in a cash sale
+- Add points 
+- Record the voucher
+- Customer's sales
+- Customer's points

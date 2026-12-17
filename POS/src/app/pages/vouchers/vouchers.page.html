@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/find-customer" color="light"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-customer">
+        <span class="pos-avatar header-avatar">{{ customerInitial }}</span>
+        <span>Vouchers · {{ customer?.Name || 'Customer' }}</span>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="pos-container">
+    <div *ngIf="errorMessage" class="pos-error-banner">{{ errorMessage }}</div>
+
+    <div *ngIf="isLoading" class="pos-empty-state">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Loading vouchers...</p>
+    </div>
+
+    <div *ngIf="!isLoading && vouchers.length === 0" class="pos-empty-state">
+      No vouchers available.
+    </div>
+
+    <div *ngIf="!isLoading && vouchers.length > 0" class="voucher-list">
+      <div
+        *ngFor="let voucher of vouchers"
+        class="pos-card voucher-card"
+        [class.expired]="isExpired(voucher)"
+      >
+        <div class="voucher-info">
+          <div class="voucher-title">
+            {{ voucher.Name || voucher.Title || 'Voucher' }}
+          </div>
+          <div class="voucher-desc" *ngIf="voucher.Description || voucher.SubTitle">
+            {{ voucher.Description || voucher.SubTitle }}
+          </div>
+          <div class="voucher-meta">
+            <span *ngIf="voucher.DiscountAmount">
+              Discount: {{ voucher.DiscountAmount }} ·
+            </span>
+            <span *ngIf="voucher.ExpireDate">
+              Expires: {{ voucher.ExpireDate | date: 'd MMM y' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="voucher-action">
+          <span *ngIf="isExpired(voucher)" class="expired-badge">Expired</span>
+          <ion-button
+            *ngIf="!isExpired(voucher)"
+            size="small"
+            color="primary"
+            [disabled]="isSubmitting"
+            (click)="onSelectVoucher(voucher)"
+          >
+            Give
+          </ion-button>
+        </div>
+      </div>
+    </div>
+
+    <ion-button
+      expand="block"
+      color="primary"
+      fill="outline"
+      (click)="goToTransactions()"
+      class="ion-margin-top"
+    >
+      View Transactions
+    </ion-button>
+  </div>
+</ion-content>

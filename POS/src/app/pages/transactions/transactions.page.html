@@ -1,0 +1,61 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/find-customer" color="light"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-customer">
+        <span class="pos-avatar header-avatar">{{ customerInitial }}</span>
+        <span>{{ customer?.Name || 'Customer' }}</span>
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="pos-container">
+    <ion-segment [(ngModel)]="filter" class="ion-margin-bottom">
+      <ion-segment-button value="all">
+        <ion-label>All</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="sale">
+        <ion-label>Sales</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="point">
+        <ion-label>Points</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div *ngIf="errorMessage" class="pos-error-banner">{{ errorMessage }}</div>
+
+    <div *ngIf="isLoading" class="pos-empty-state">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Loading transactions...</p>
+    </div>
+
+    <div *ngIf="!isLoading && filteredTransactions.length === 0" class="pos-empty-state">
+      No transactions yet.
+    </div>
+
+    <div *ngIf="!isLoading && filteredTransactions.length > 0">
+      <div *ngFor="let item of filteredTransactions" class="pos-card tx-card">
+        <div class="tx-info">
+          <div class="tx-title">{{ item.title }}</div>
+          <div class="tx-date">
+            {{ item.date | date: 'd MMM, h:mm a' }} · {{ item.subtitle }}
+          </div>
+        </div>
+        <div class="tx-points">+{{ item.points }}</div>
+      </div>
+    </div>
+
+    <ion-button
+      expand="block"
+      color="primary"
+      (click)="onNextCustomer()"
+      class="ion-margin-top"
+    >
+      Next customer
+    </ion-button>
+  </div>
+</ion-content>
