@@ -55,12 +55,16 @@ export class PosApiService {
     );
   }
 
-  cashSpend(payload: SpendParam): Observable<unknown> {
-    return this.http.post(`${this.baseUrl}/api/MerchantSpend/CashSpend`, payload);
+  cashSpend(payload: SpendParam): Observable<string> {
+    return this.http.post(`${this.baseUrl}/api/MerchantSpend/CashSpend`, payload, {
+      responseType: 'text',
+    });
   }
 
-  assignPoint(payload: AssignRecordParam): Observable<unknown> {
-    return this.http.post(`${this.baseUrl}/api/ManagePoint/AssignPoint`, payload);
+  assignPoint(payload: AssignRecordParam): Observable<string> {
+    return this.http.post(`${this.baseUrl}/api/ManagePoint/AssignPoint`, payload, {
+      responseType: 'text',
+    });
   }
 
   getVouchersByPhone(phoneNumber: string): Observable<VoucherItem[]> {
@@ -71,10 +75,11 @@ export class PosApiService {
     );
   }
 
-  scanReward(payload: ScanRedeemParam): Observable<unknown> {
+  scanReward(payload: ScanRedeemParam): Observable<string> {
     return this.http.post(
       `${this.baseUrl}/api/MerchantScanReward/ScanReward`,
-      payload
+      payload,
+      { responseType: 'text' }
     );
   }
 

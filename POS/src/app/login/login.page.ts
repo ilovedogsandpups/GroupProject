@@ -23,7 +23,6 @@ export class LoginPage implements OnInit {
   // Step 2 fields
   merchantId = '';
   merchantPassword = '';
-  staffName = '';
 
   isLoading = false;
   errorMessage = '';
@@ -149,7 +148,6 @@ export class LoginPage implements OnInit {
       return {
         MerchantId: fallbackMerchantId,
         MerchantName: fallbackMerchantId,
-        StaffName: this.staffName.trim() || 'Cashier',
       };
     }
 
@@ -169,7 +167,6 @@ export class LoginPage implements OnInit {
       MerchantName: String(
         record['MerchantName'] ?? record['merchantName'] ?? fallbackMerchantId
       ),
-      StaffName: this.staffName.trim() || 'Cashier',
     };
   }
 }

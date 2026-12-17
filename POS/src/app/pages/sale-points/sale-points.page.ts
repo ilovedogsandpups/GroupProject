@@ -15,7 +15,11 @@ import { PosSessionService } from '../../core/services/pos-session.service';
 })
 export class SalePointsPage implements OnInit {
   customer: MemberDetails | null = null;
+  mode: 'sale' | 'points-only' = 'sale';
   amount: number | null = null;
+  manualPoints: number | null = null;
+  description = '';
+  staffName = '';
   staffPassword = '';
   isLoading = false;
   errorMessage = '';
@@ -44,15 +48,14 @@ export class SalePointsPage implements OnInit {
     if (!Number.isFinite(val) || val <= 0) {
       return 0;
     }
-    return Math.floor(val);
+    return Math.floor(val) * 2;
   }
 
   onConfirm(): void {
     this.errorMessage = '';
 
-    const billAmount = Number(this.amount);
-    if (!Number.isFinite(billAmount) || billAmount <= 0) {
-      this.errorMessage = 'Please enter a bill amount greater than 0.';
+    if (!this.staffName.trim()) {
+      this.errorMessage = 'Please enter the staff name.';
       return;
     }
 
@@ -68,9 +71,26 @@ export class SalePointsPage implements OnInit {
       return;
     }
 
-    const expectedPoints = Math.floor(billAmount);
+    const staffName = this.staffName.trim();
+
+    if (this.mode === 'points-only') {
+      const pts = Math.floor(Number(this.manualPoints));
+      if (!Number.isFinite(pts) || pts <= 0) {
+        this.errorMessage = 'Please enter points greater than 0.';
+        return;
+      }
+      this.submitPointsOnly(phone, merchant.MerchantId, staffName, pts);
+      return;
+    }
+
+    const billAmount = Number(this.amount);
+    if (!Number.isFinite(billAmount) || billAmount <= 0) {
+      this.errorMessage = 'Please enter a bill amount greater than 0.';
+      return;
+    }
+
+    const expectedPoints = Math.floor(billAmount) * 2;
     const refNumber = `POS-${Date.now()}`;
-    const staffName = merchant.StaffName || 'Cashier';
     let pointsBefore = this.customer?.Point ?? 0;
 
     this.isLoading = true;
@@ -156,9 +176,71 @@ export class SalePointsPage implements OnInit {
           await toast.present();
           this.router.navigate(['/transactions']);
         },
-        error: () => {
-          this.errorMessage =
-            'Could not record sale or add points. Please verify the staff password and try again.';
+        error: (err: unknown) => {
+          console.error('Sale/Points error:', err);
+          const httpErr = err as { status?: number; error?: string; message?: string };
+          const detail =
+            typeof httpErr?.error === 'string' && httpErr.error.trim()
+              ? httpErr.error.trim()
+              : httpErr?.message || 'Unknown error';
+          this.errorMessage = `Error (${httpErr?.status ?? 'network'}): ${detail}`;
+          this.cdr.detectChanges();
+        },
+      });
+  }
+
+  private submitPointsOnly(
+    phone: string,
+    merchantId: string,
+    staffName: string,
+    points: number
+  ): void {
+    this.isLoading = true;
+    this.cdr.detectChanges();
+
+    this.posApi
+      .assignPoint({
+        PhoneNumber: phone,
+        Point: points,
+        MerchantId: merchantId,
+        Description: this.description.trim() || 'Bonus points',
+        StaffName: staffName,
+        StaffPassword: this.staffPassword,
+      })
+      .pipe(
+        switchMap(() =>
+          this.posApi.getMemberDetails(phone).pipe(catchError(() => of(null)))
+        ),
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: async (finalDetails) => {
+          const finalPoints = Number(
+            finalDetails?.Point ?? (this.customer?.Point ?? 0) + points
+          );
+          this.posSession.updateCustomerPoints(finalPoints);
+          this.staffPassword = '';
+          this.cdr.detectChanges();
+          const toast = await this.toastCtrl.create({
+            message: `${points} points added. New total: ${finalPoints} points.`,
+            duration: 3000,
+            color: 'success',
+            position: 'top',
+          });
+          await toast.present();
+          this.router.navigate(['/transactions']);
+        },
+        error: (err: unknown) => {
+          console.error('AssignPoint error:', err);
+          const httpErr = err as { status?: number; error?: string; message?: string };
+          const detail =
+            typeof httpErr?.error === 'string' && httpErr.error.trim()
+              ? httpErr.error.trim()
+              : httpErr?.message || 'Unknown error';
+          this.errorMessage = `Error (${httpErr?.status ?? 'network'}): ${detail}`;
           this.cdr.detectChanges();
         },
       });
