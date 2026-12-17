@@ -848,6 +848,233 @@ code {
   to { opacity: 1; transform: translateY(0); }
 }
 
+// ---------- Phase 2: Point records, Vouchers & Rewards ----------
+
+.toolbar-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: v.$ink-soft;
+}
+
+.section-tabs {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 5px;
+  background: v.$slate-bg;
+  border-radius: v.$radius-md;
+}
+
+.section-tab {
+  min-height: v.$control-height;
+  padding: 0 18px;
+  border-radius: v.$radius-sm;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: v.$font-display;
+  font-size: 14px;
+  font-weight: 600;
+  color: v.$ink-muted;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+
+  &:hover {
+    color: v.$ink;
+  }
+
+  &.is-active {
+    background: v.$surface;
+    color: v.$brand-primary;
+    box-shadow: v.$shadow-sm;
+
+    .tab-count {
+      background: v.$brand-primary-soft;
+      color: v.$brand-primary;
+    }
+  }
+}
+
+.tab-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(16, 35, 31, 0.08);
+  color: v.$ink-muted;
+}
+
+.point-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: v.$font-display;
+  font-size: 13px;
+  font-weight: 700;
+
+  &--plus {
+    background: v.$emerald-bg;
+    color: v.$emerald-ink;
+  }
+
+  &--minus {
+    background: v.$danger-bg;
+    color: v.$danger-ink;
+  }
+}
+
+.discount-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: v.$font-display;
+  font-size: 13px;
+  font-weight: 700;
+  background: v.$brand-primary-soft;
+  color: v.$brand-primary;
+}
+
+.staff-label {
+  font-weight: 500;
+  color: v.$ink;
+}
+
+.thumb-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: v.$brand-primary-soft;
+  color: v.$brand-primary;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid rgba(13, 122, 103, 0.14);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  svg {
+    display: none;
+  }
+
+  &.is-fallback svg {
+    display: block;
+  }
+}
+
+.meta-dot {
+  margin: 0 6px;
+  color: v.$ink-soft;
+}
+
+.expiry-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.expiry-active {
+  background: v.$surface-subtle;
+  color: v.$ink-muted;
+}
+
+.expiry-soon {
+  background: v.$amber-bg;
+  color: v.$amber-ink;
+}
+
+.expiry-expired {
+  background: v.$danger-bg;
+  color: v.$danger-ink;
+}
+
+.data-table .col-actions--wide {
+  width: 190px;
+}
+
+.action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-danger {
+  background: v.$danger-ink;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #912018;
+  }
+}
+
+.btn-outline-danger {
+  background: v.$surface;
+  border-color: #f3c4c0;
+  color: v.$danger-ink;
+
+  &:hover:not(:disabled) {
+    background: v.$danger-bg;
+    border-color: v.$danger-ink;
+  }
+}
+
+.modal-card--sm {
+  max-width: 440px;
+}
+
+.textarea-control {
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 13px;
+  border-radius: v.$radius-sm;
+  border: 1px solid v.$border-strong;
+  background: v.$surface;
+  font-family: v.$font-body;
+  font-size: 14px;
+  color: v.$ink;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: v.$brand-primary;
+    box-shadow: 0 0 0 3px v.$brand-glow;
+  }
+}
+
+.confirm-copy {
+  margin: 0;
+  font-size: 14px;
+  color: v.$ink-muted;
+  line-height: 1.55;
+
+  strong {
+    color: v.$ink;
+  }
+}
+
+@media (max-width: 560px) {
+  .section-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .section-tab {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
 // Responsive
 @media (max-width: 960px) {
   .sidebar {
