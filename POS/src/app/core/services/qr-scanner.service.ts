@@ -31,6 +31,11 @@ export class QrScannerService {
       throw new Error('No QR code detected. Please try again.');
     }
 
-    return value;
+    const { phone } = JSON.parse(value) as { phone?: string };
+    if (!phone?.trim()) {
+      throw new Error('QR code does not contain a phone number.');
+    }
+
+    return phone.trim();
   }
 }
