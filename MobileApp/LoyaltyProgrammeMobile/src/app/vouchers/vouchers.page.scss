@@ -65,6 +65,12 @@
       box-shadow: 0 4px 10px rgba(15, 92, 77, 0.22);
     }
 
+    &.used-chip.active {
+      background: linear-gradient(135deg, #4b5563, #374151);
+      border-color: #374151;
+      box-shadow: 0 4px 10px rgba(55, 65, 81, 0.22);
+    }
+
     &.expired-chip.active {
       background: linear-gradient(135deg, #dc2626, #b91c1c);
       border-color: #dc2626;
@@ -168,6 +174,14 @@
       .expired-text {
         color: #dc2626;
       }
+
+      .pending-text {
+        color: #d97706;
+      }
+
+      .used-text {
+        color: #4b5563;
+      }
     }
   }
 
@@ -180,6 +194,15 @@
     .pts-pill {
       background: #fff7ed;
       color: #ea580c;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pending-pill {
+      background: #fef3c7;
+      color: #b45309;
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
@@ -289,6 +312,14 @@ ion-modal.voucher-modal {
         &.expired {
           color: #dc2626;
         }
+
+        &.pending {
+          color: #d97706;
+        }
+
+        &.used {
+          color: #4b5563;
+        }
       }
     }
   }
@@ -299,4 +330,142 @@ ion-modal.voucher-modal {
   --border-radius: 12px;
   height: 46px;
   font-weight: 600;
+}
+
+.qr-sheet-body {
+  padding: 16px 24px calc(var(--ion-safe-area-bottom, 16px) + 24px);
+  text-align: center;
+
+  .qr-sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .qr-tag {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #e6f4f0;
+    color: #0f5c4d;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .qr-timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &.expired {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+  }
+
+  .qr-voucher-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .qr-voucher-sub {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .qr-box-card {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    padding: 18px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 14px;
+
+    .qr-img-wrap {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      img {
+        width: 200px;
+        height: 200px;
+        transition: filter 0.3s ease, opacity 0.3s ease;
+
+        &.blurred {
+          filter: blur(8px);
+          opacity: 0.35;
+        }
+      }
+    }
+
+    .qr-expired-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.6);
+
+      ion-icon {
+        font-size: 26px;
+        color: #dc2626;
+      }
+
+      span {
+        font-size: 13px;
+        font-weight: 700;
+        color: #111827;
+      }
+    }
+
+    .qr-ref-code {
+      margin-top: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      font-weight: 700;
+      color: #374151;
+    }
+  }
+
+  .qr-progress-bar {
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+    max-width: 250px;
+    margin: 0 auto 8px;
+
+    .qr-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d3b32, #168068);
+      border-radius: 999px;
+      transition: width 0.5s linear;
+    }
+  }
+
+  .qr-note {
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: #6b7280;
+  }
 }

@@ -36,6 +36,7 @@ export interface MemberDetailsModel {
 
 export interface VoucherItem {
   id: string;
+  rewardId?: string;
   name: string;
   description: string;
   expiryDate: string;
@@ -44,6 +45,11 @@ export interface VoucherItem {
   code?: string;
   status?: string;
   isExpired: boolean;
+  isPending?: boolean;
+  isUsed?: boolean;
+  claimedAt?: number;
+  qrExpiresAt?: number;
+  referenceNumber?: string;
   imageUrl?: string | null;
   raw?: Record<string, unknown>;
 }
@@ -190,7 +196,8 @@ export class LoyaltyService {
   }
 
   /**
-   * Fetches only vouchers actually claimed/owned by this member account.
+   * Fetches only vouchers actually claimed/owned by this member account,
+   * combining API voucher history with locally claimed/pending/used state.
    */
   getMemberVouchers(phone?: string): Observable<VoucherItem[]> {
     const queryPhone = this.getApiPhoneQuery(phone);
@@ -207,17 +214,132 @@ export class LoyaltyService {
         .pipe(catchError(() => of([]))),
     }).pipe(
       map(({ histories, redeemed }) => {
+        const apiRecords = [
+          ...this.unwrapList(histories),
+          ...this.unwrapList(redeemed),
+        ];
+        const apiRedeemedKeys = new Set(
+          apiRecords.map((r) =>
+            String(
+              r['RewardId'] ?? r['Reward_Id'] ?? r['VoucherId'] ?? r['ReferenceNumber'] ?? r['VoucherName'] ?? r['Name'] ?? ''
+            ).toLowerCase()
+          )
+        );
+
+        const localClaimed = this.getLocalClaimedVouchers(queryPhone).map((v) => {
+          const matchedInApi =
+            (v.rewardId && apiRedeemedKeys.has(v.rewardId.toLowerCase())) ||
+            (v.referenceNumber && apiRedeemedKeys.has(v.referenceNumber.toLowerCase())) ||
+            apiRedeemedKeys.has(v.name.toLowerCase()) ||
+            apiRedeemedKeys.has(v.id.toLowerCase());
+
+          if (matchedInApi && !v.isUsed) {
+            v.isUsed = true;
+            v.isPending = false;
+            v.status = 'Used';
+          } else if (v.isPending && v.qrExpiresAt && v.qrExpiresAt < Date.now() && !v.isUsed) {
+            // 5-minute QR expired without POS scan -> still pending/active to retry or stay pending
+            v.qrExpiresAt = undefined;
+          }
+          return v;
+        });
+
+        this.saveLocalClaimedVouchers(queryPhone, localClaimed);
+
         const merged = new Map<string, VoucherItem>();
-        [...this.unwrapList(histories), ...this.unwrapList(redeemed)].forEach((raw, idx) => {
+        localClaimed.forEach((v) => merged.set(v.id, v));
+
+        apiRecords.forEach((raw, idx) => {
           const item = this.normalizeVoucher(raw, idx);
+          item.isUsed = true;
+          item.isPending = false;
+          item.status = 'Used';
           if (!merged.has(item.id)) {
             merged.set(item.id, item);
           }
         });
+
         return Array.from(merged.values());
       }),
-      catchError(() => of([]))
+      catchError(() => of(this.getLocalClaimedVouchers(queryPhone)))
     );
+  }
+
+  private getClaimedStorageKey(phone?: string): string {
+    return `claimed_vouchers_${this.getApiPhoneQuery(phone)}`;
+  }
+
+  getLocalClaimedVouchers(phone?: string): VoucherItem[] {
+    try {
+      const raw = localStorage.getItem(this.getClaimedStorageKey(phone));
+      return raw ? (JSON.parse(raw) as VoucherItem[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveLocalClaimedVouchers(phone: string, items: VoucherItem[]): void {
+    localStorage.setItem(this.getClaimedStorageKey(phone), JSON.stringify(items));
+  }
+
+  claimVoucherLocally(voucher: VoucherItem, phone?: string): VoucherItem {
+    const queryPhone = this.getApiPhoneQuery(phone);
+    const list = this.getLocalClaimedVouchers(queryPhone);
+    const existing = list.find((v) => v.id === voucher.id && !v.isUsed);
+    if (existing) {
+      return existing;
+    }
+
+    const refNum = `VCH-${Date.now().toString(36).toUpperCase()}-${Math.random()
+      .toString(36)
+      .slice(2, 6)
+      .toUpperCase()}`;
+
+    const claimed: VoucherItem = {
+      ...voucher,
+      status: 'Active',
+      isPending: false,
+      isUsed: false,
+      claimedAt: Date.now(),
+      referenceNumber: voucher.code || refNum,
+    };
+
+    list.unshift(claimed);
+    this.saveLocalClaimedVouchers(queryPhone, list);
+    return claimed;
+  }
+
+  markVoucherPending(voucherId: string, qrExpiresAt: number, phone?: string): VoucherItem | null {
+    const queryPhone = this.getApiPhoneQuery(phone);
+    const list = this.getLocalClaimedVouchers(queryPhone);
+    const target = list.find((v) => v.id === voucherId && !v.isUsed);
+    if (!target) {
+      return null;
+    }
+    target.isPending = true;
+    target.status = 'Pending';
+    target.qrExpiresAt = qrExpiresAt;
+    if (!target.referenceNumber) {
+      target.referenceNumber = `VCH-${Date.now().toString(36).toUpperCase()}`;
+    }
+    this.saveLocalClaimedVouchers(queryPhone, list);
+    return target;
+  }
+
+  createVoucherQrPayload(voucher: VoucherItem, phone?: string): string {
+    const phoneNumber = (phone || this.getMemberPhone()).trim();
+    const referenceNumber =
+      voucher.referenceNumber ||
+      voucher.code ||
+      `VCH-${Date.now().toString(36).toUpperCase()}`;
+    return JSON.stringify({
+      type: 'voucher',
+      Reward_Id: voucher.rewardId || voucher.id,
+      PhoneNumber: this.getApiPhoneQuery(phoneNumber),
+      ReferenceNumber: referenceNumber,
+      VoucherName: voucher.name,
+      ts: Date.now(),
+    });
   }
 
   getNotifications(phone?: string): Observable<NotificationItem[]> {
@@ -413,6 +535,11 @@ export class LoyaltyService {
 
     return {
       id,
+      rewardId: raw['RewardId']
+        ? String(raw['RewardId'])
+        : raw['Reward_Id']
+          ? String(raw['Reward_Id'])
+          : undefined,
       name,
       description,
       expiryDate,
