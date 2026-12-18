@@ -19,34 +19,43 @@
     <!-- Overlapping Member & Tier Progress Card -->
     <div class="member-card">
       <div class="member-top">
-        <button type="button" class="member-info-btn" (click)="openEditProfile()">
-          <div class="avatar-ring">
-            @if (avatarUrl) {
-              <img [src]="avatarUrl" alt="Profile photo" />
-            } @else {
-              <ion-icon name="person"></ion-icon>
-            }
-          </div>
-
-          <div class="member-meta">
-            <div class="name-row">
-              <h2>{{ displayName }}</h2>
-              <ion-icon name="create-outline" class="edit-hint"></ion-icon>
-            </div>
-            <div class="meta-line">
-              <ion-icon name="gift-outline"></ion-icon>
-              <span>{{ displayBirthday }}</span>
-            </div>
-            <div class="meta-line">
-              <ion-icon name="call-outline"></ion-icon>
-              <span>{{ displayPhone }}</span>
-            </div>
-            <div class="meta-line">
-              <ion-icon name="mail-outline"></ion-icon>
-              <span>{{ displayEmail }}</span>
-            </div>
-          </div>
+        <button
+          type="button"
+          class="avatar-ring"
+          routerLink="/edit-profile"
+          (click)="openEditProfile()"
+          aria-label="Edit Profile Photo"
+        >
+          @if (avatarUrl) {
+            <img [src]="avatarUrl" alt="Profile photo" />
+          } @else {
+            <ion-icon name="person"></ion-icon>
+          }
         </button>
+
+        <div class="member-meta">
+          <button
+            type="button"
+            class="name-row-btn"
+            routerLink="/edit-profile"
+            (click)="openEditProfile()"
+          >
+            <h2>{{ displayName }}</h2>
+            <ion-icon name="create-outline" class="edit-hint"></ion-icon>
+          </button>
+          <div class="meta-line">
+            <ion-icon name="gift-outline"></ion-icon>
+            <span>{{ displayBirthday }}</span>
+          </div>
+          <div class="meta-line">
+            <ion-icon name="call-outline"></ion-icon>
+            <span>{{ displayPhone }}</span>
+          </div>
+          <div class="meta-line">
+            <ion-icon name="mail-outline"></ion-icon>
+            <span>{{ displayEmail }}</span>
+          </div>
+        </div>
 
         <button
           type="button"

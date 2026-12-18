@@ -60,24 +60,9 @@
   gap: 12px;
   padding: 18px 16px;
 
-  .member-info-btn {
-    position: relative;
-    z-index: 3;
-    touch-action: manipulation;
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    text-align: left;
-    cursor: pointer;
-  }
-
   .avatar-ring {
+    border: none;
+    padding: 0;
     width: 66px;
     height: 66px;
     border-radius: 50%;
@@ -87,6 +72,7 @@
     justify-content: center;
     flex-shrink: 0;
     overflow: hidden;
+    cursor: pointer;
     box-shadow: 0 6px 16px rgba(15, 92, 77, 0.28);
 
     img {
@@ -105,11 +91,17 @@
     flex: 1;
     min-width: 0;
 
-    .name-row {
+    .name-row-btn {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0 0 6px;
+      max-width: 100%;
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      cursor: pointer;
+      text-align: left;
 
       h2 {
         margin: 0;
@@ -122,7 +114,7 @@
       }
 
       .edit-hint {
-        font-size: 14px;
+        font-size: 15px;
         color: #0f5c4d;
         flex-shrink: 0;
       }
