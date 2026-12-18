@@ -22,6 +22,31 @@ ion-button {
   text-transform: none;
 }
 
+ion-segment {
+  height: auto;
+  min-height: 44px;
+  align-items: center;
+}
+
+ion-segment-button {
+  min-height: 38px;
+  height: 38px;
+
+  &::part(native) {
+    padding: 0;
+    min-height: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  ion-label {
+    margin: 0;
+    line-height: 1.2;
+  }
+}
+
 .pos-input-field {
   min-height: 44px;
   --min-height: 44px;
