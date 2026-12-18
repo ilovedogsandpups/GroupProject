@@ -254,7 +254,19 @@ export class LoyaltyService {
           item.isUsed = true;
           item.isPending = false;
           item.status = 'Used';
-          if (!merged.has(item.id)) {
+
+          const alreadyMatched = Array.from(merged.values()).some(
+            (existing) =>
+              existing.id === item.id ||
+              (!!existing.rewardId && existing.rewardId === item.rewardId) ||
+              (!!existing.referenceNumber &&
+                existing.referenceNumber ===
+                  String(raw['ReferenceNumber'] ?? raw['VoucherCode'] ?? '')) ||
+              (item.name !== 'Loyalty Voucher' &&
+                existing.name.toLowerCase() === item.name.toLowerCase())
+          );
+
+          if (!alreadyMatched && item.name !== 'Loyalty Voucher') {
             merged.set(item.id, item);
           }
         });
@@ -285,7 +297,11 @@ export class LoyaltyService {
   claimVoucherLocally(voucher: VoucherItem, phone?: string): VoucherItem {
     const queryPhone = this.getApiPhoneQuery(phone);
     const list = this.getLocalClaimedVouchers(queryPhone);
-    const existing = list.find((v) => v.id === voucher.id && !v.isUsed);
+    const existing = list.find(
+      (v) =>
+        v.id === voucher.id ||
+        (!!v.rewardId && v.rewardId === voucher.rewardId)
+    );
     if (existing) {
       return existing;
     }

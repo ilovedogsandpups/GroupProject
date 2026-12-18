@@ -172,7 +172,11 @@
             </div>
 
             @if (activeTab === 'all' && !selectedVoucher.isExpired) {
-              @if (isAlreadyClaimed(selectedVoucher)) {
+              @if (isAlreadyUsed(selectedVoucher)) {
+                <ion-button expand="block" class="close-btn" disabled>
+                  Already Used
+                </ion-button>
+              } @else if (isAlreadyClaimed(selectedVoucher)) {
                 <ion-button expand="block" class="close-btn" disabled>
                   Already Added to My Vouchers
                 </ion-button>

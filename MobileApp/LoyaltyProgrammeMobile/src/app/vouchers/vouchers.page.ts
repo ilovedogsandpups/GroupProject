@@ -130,7 +130,22 @@ export class VouchersPage implements OnInit, OnDestroy {
   }
 
   isAlreadyClaimed(voucher: VoucherItem): boolean {
-    return this.myVouchers.some((v) => v.id === voucher.id && !v.isUsed);
+    return this.myVouchers.some(
+      (v) =>
+        v.id === voucher.id ||
+        (!!v.rewardId && v.rewardId === voucher.rewardId) ||
+        v.name.toLowerCase() === voucher.name.toLowerCase()
+    );
+  }
+
+  isAlreadyUsed(voucher: VoucherItem): boolean {
+    return this.myVouchers.some(
+      (v) =>
+        !!v.isUsed &&
+        (v.id === voucher.id ||
+          (!!v.rewardId && v.rewardId === voucher.rewardId) ||
+          v.name.toLowerCase() === voucher.name.toLowerCase())
+    );
   }
 
   async claimVoucher(voucher: VoucherItem): Promise<void> {
