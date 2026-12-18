@@ -101,6 +101,11 @@ export class VouchersPage implements OnInit {
       }?`,
       inputs: [
         {
+          name: 'staffName',
+          type: 'text',
+          placeholder: 'Staff name',
+        },
+        {
           name: 'staffPassword',
           type: 'password',
           placeholder: 'Staff password',
@@ -111,10 +116,14 @@ export class VouchersPage implements OnInit {
         {
           text: 'Confirm',
           handler: (data) => {
-            if (!data?.staffPassword?.trim()) {
+            if (!data?.staffName?.trim() || !data?.staffPassword?.trim()) {
               return false;
             }
-            this.recordVoucher(voucher, data.staffPassword.trim());
+            this.recordVoucher(
+              voucher,
+              data.staffName.trim(),
+              data.staffPassword.trim()
+            );
             return true;
           },
         },
@@ -124,7 +133,11 @@ export class VouchersPage implements OnInit {
     await alert.present();
   }
 
-  private recordVoucher(voucher: VoucherItem, staffPassword: string): void {
+  private recordVoucher(
+    voucher: VoucherItem,
+    staffName: string,
+    staffPassword: string
+  ): void {
     const phone = this.customer?.PhoneNumber;
     const merchant = this.posSession.merchant;
     const rewardId = voucher.RewardId || String(voucher.Id ?? '');
@@ -139,7 +152,7 @@ export class VouchersPage implements OnInit {
         Merchant_Id: merchant.MerchantId,
         PhoneNumber: phone,
         ReferenceNumber: `VCH-${Date.now()}`,
-        StaffName: merchant.StaffName || 'Cashier',
+        StaffName: staffName,
         StaffPassword: staffPassword,
       })
       .pipe(
