@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
+import { NavController, RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
 import { Subscription, forkJoin } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoyaltyService, MemberDetailsModel } from '../services/loyalty.service';
@@ -17,6 +17,7 @@ export class ProfilePage implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly unlock = inject(Unlock);
   private readonly router = inject(Router);
+  private readonly navCtrl = inject(NavController);
   private readonly toastCtrl = inject(ToastController);
   private readonly cdr = inject(ChangeDetectorRef);
 
@@ -145,7 +146,7 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
   openEditProfile(): void {
-    this.router.navigateByUrl('/edit-profile');
+    this.navCtrl.navigateForward('/edit-profile');
   }
 
   openSettings(): void {
