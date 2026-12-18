@@ -469,23 +469,22 @@ export class LoyaltyService {
           });
         }
 
-        // Include locally claimed vouchers with points cost if API didn't record a point deduction
+        // Include locally claimed vouchers (both paid and free 0-pt vouchers) if API didn't record a point deduction
         const hasApiVoucherDeduction = this.unwrapList(redeemVoucher).length > 0;
         if (!hasApiVoucherDeduction) {
-          this.getLocalClaimedVouchers(queryPhone)
-            .filter((v) => (v.pointsRequired ?? 0) > 0)
-            .forEach((v) => {
-              const ts = v.claimedAt ?? Date.now();
-              items.push({
-                id: `claim-${v.id}`,
-                title: `Claimed: ${v.name}`,
-                description: v.isUsed ? 'Used' : 'Claimed',
-                date: this.formatDateTime(new Date(ts).toISOString()),
-                timestamp: ts,
-                points: -(v.pointsRequired ?? 0),
-                type: 'redeem',
-              });
+          this.getLocalClaimedVouchers(queryPhone).forEach((v) => {
+            const cost = v.pointsRequired ?? 0;
+            const ts = v.claimedAt ?? Date.now();
+            items.push({
+              id: `claim-${v.id}`,
+              title: `Claimed: ${v.name}`,
+              description: v.isUsed ? 'Used' : cost === 0 ? 'Free Voucher' : 'Claimed',
+              date: this.formatDateTime(new Date(ts).toISOString()),
+              timestamp: ts,
+              points: cost > 0 ? -cost : 0,
+              type: 'redeem',
             });
+          });
         }
 
         return items.sort((a, b) => b.timestamp - a.timestamp);
