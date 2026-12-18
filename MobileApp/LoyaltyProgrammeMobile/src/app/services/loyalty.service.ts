@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import QRCode from 'qrcode';
-import { Observable, catchError, forkJoin, map, of } from 'rxjs';
+import { Observable, Subject, catchError, forkJoin, map, of } from 'rxjs';
 import { ApiService } from './api.service';
 
 export const DEFAULT_PHONE_NUMBER = '+60108209680';
@@ -80,6 +80,12 @@ export interface NotificationItem {
 })
 export class LoyaltyService {
   private readonly api = inject(ApiService);
+  private readonly stateChanged$ = new Subject<void>();
+  readonly updates$ = this.stateChanged$.asObservable();
+
+  notifyStateChanged(): void {
+    this.stateChanged$.next();
+  }
 
   getMemberPhone(): string {
     return localStorage.getItem(MEMBER_PHONE_KEY) || DEFAULT_PHONE_NUMBER;
@@ -118,6 +124,24 @@ export class LoyaltyService {
   getApiPhoneQuery(phone?: string): string {
     const raw = (phone || this.getMemberPhone()).trim();
     return raw.startsWith('+60') ? `0${raw.slice(3)}` : raw;
+  }
+
+  getTierExp(phone?: string): Observable<number> {
+    const queryPhone = this.getApiPhoneQuery(phone);
+    return forkJoin({
+      txs: this.getPointTransactions(queryPhone),
+      member: this.getMemberDetails(queryPhone),
+    }).pipe(
+      map(({ txs, member }) => {
+        const totalEarned = txs
+          .filter((t) => t.points > 0)
+          .reduce((sum, t) => sum + t.points, 0);
+        const spendablePlusDeducted =
+          (member?.Point ?? 0) + this.getLocalDeductedPoints(queryPhone);
+        return Math.max(totalEarned, spendablePlusDeducted);
+      }),
+      catchError(() => of(0))
+    );
   }
 
   getMemberDetails(phone?: string): Observable<MemberDetailsModel | null> {
@@ -333,6 +357,7 @@ export class LoyaltyService {
 
     list.unshift(claimed);
     this.saveLocalClaimedVouchers(queryPhone, list);
+    this.notifyStateChanged();
 
     return claimed;
   }
@@ -351,6 +376,7 @@ export class LoyaltyService {
       target.referenceNumber = `VCH-${Date.now().toString(36).toUpperCase()}`;
     }
     this.saveLocalClaimedVouchers(queryPhone, list);
+    this.notifyStateChanged();
     return target;
   }
 

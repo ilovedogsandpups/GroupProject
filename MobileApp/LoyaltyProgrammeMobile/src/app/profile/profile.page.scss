@@ -40,6 +40,8 @@
 }
 
 .page-body {
+  position: relative;
+  z-index: 2;
   padding: 0 20px 115px;
   margin-top: -54px;
 }
@@ -55,9 +57,22 @@
 .member-top {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 18px 16px;
-  cursor: pointer;
+
+  .member-info-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
 
   .avatar-ring {
     width: 66px;
@@ -181,6 +196,14 @@
     .tier-label {
       font-size: 13px;
       opacity: 0.92;
+    }
+
+    .spendable-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     ion-icon {

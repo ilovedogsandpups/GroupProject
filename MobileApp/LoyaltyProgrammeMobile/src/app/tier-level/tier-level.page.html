@@ -26,8 +26,8 @@
       </div>
 
       <div class="pts-row">
-        <span class="pts-val">{{ points | number }}</span>
-        <span class="pts-unit">Points</span>
+        <span class="pts-val">{{ tierExp | number }}</span>
+        <span class="pts-unit">Total EXP ({{ points | number }} pts available)</span>
       </div>
 
       <div class="progress-track">
@@ -35,10 +35,10 @@
       </div>
 
       <p class="progress-note">
-        @if (points >= 5000) {
+        @if (tierExp >= 5000) {
           You have reached the highest Platinum tier!
         } @else {
-          Earn <strong>{{ pointsToNext | number }}</strong> more points to reach {{ nextTierName }} level
+          Earn <strong>{{ pointsToNext | number }}</strong> more EXP to reach {{ nextTierName }} level
         }
       </p>
     </div>

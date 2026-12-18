@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RefresherCustomEvent } from '@ionic/angular/lazy';
-import { forkJoin } from 'rxjs';
+import { Subscription, forkJoin } from 'rxjs';
 import {
   LoyaltyService,
   MemberDetailsModel,
@@ -16,7 +16,7 @@ import { Unlock } from '../services/unlock';
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
-export class HomePage implements OnInit {
+export class HomePage implements OnInit, OnDestroy {
   private readonly loyaltyService = inject(LoyaltyService);
   private readonly unlock = inject(Unlock);
   private readonly router = inject(Router);
@@ -26,6 +26,7 @@ export class HomePage implements OnInit {
   vouchers: VoucherItem[] = [];
   recentTransactions: PointTransactionItem[] = [];
   isLoading = true;
+  private updatesSub?: Subscription;
 
   get memberName(): string {
     return this.member?.Name?.trim() || 'Pang Yi Xiang';
@@ -41,10 +42,18 @@ export class HomePage implements OnInit {
 
   ngOnInit(): void {
     this.loadDashboard();
+    this.updatesSub = this.loyaltyService.updates$.subscribe(() => {
+      this.loadDashboard();
+      this.cdr.detectChanges();
+    });
   }
 
   ionViewWillEnter(): void {
     this.loadDashboard();
+  }
+
+  ngOnDestroy(): void {
+    this.updatesSub?.unsubscribe();
   }
 
   loadDashboard(done?: () => void): void {

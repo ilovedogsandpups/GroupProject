@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
+import { Subscription, forkJoin } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoyaltyService, MemberDetailsModel } from '../services/loyalty.service';
 import { Unlock } from '../services/unlock';
@@ -11,7 +12,7 @@ import { Unlock } from '../services/unlock';
   styleUrls: ['./profile.page.scss'],
   standalone: false,
 })
-export class ProfilePage implements OnInit {
+export class ProfilePage implements OnInit, OnDestroy {
   private readonly loyaltyService = inject(LoyaltyService);
   private readonly authService = inject(AuthService);
   private readonly unlock = inject(Unlock);
@@ -20,9 +21,11 @@ export class ProfilePage implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
 
   member: MemberDetailsModel | null = null;
+  tierExp = 0;
   miniQrDataUrl = '';
   isLoading = true;
   isLogoutModalOpen = false;
+  private updatesSub?: Subscription;
 
   get displayName(): string {
     return this.member?.Name?.trim() || 'Pang Yi Xiang';
@@ -50,32 +53,32 @@ export class ProfilePage implements OnInit {
     if (apiTier && knownTiers.has(apiTier.toLowerCase())) {
       return apiTier;
     }
-    if (this.points >= 5000) return 'Platinum';
-    if (this.points >= 2000) return 'Gold';
-    if (this.points >= 1000) return 'Medium';
+    if (this.tierExp >= 5000) return 'Platinum';
+    if (this.tierExp >= 2000) return 'Gold';
+    if (this.tierExp >= 1000) return 'Medium';
     return 'Beginner';
   }
 
   get nextTierTarget(): number {
-    if (this.points >= 5000) return 5000;
-    if (this.points >= 2000) return 5000;
-    if (this.points >= 1000) return 2000;
+    if (this.tierExp >= 5000) return 5000;
+    if (this.tierExp >= 2000) return 5000;
+    if (this.tierExp >= 1000) return 2000;
     return 1000;
   }
 
   get nextTierName(): string {
-    if (this.points >= 5000) return 'Platinum';
-    if (this.points >= 2000) return 'Platinum';
-    if (this.points >= 1000) return 'Gold';
+    if (this.tierExp >= 5000) return 'Platinum';
+    if (this.tierExp >= 2000) return 'Platinum';
+    if (this.tierExp >= 1000) return 'Gold';
     return 'Medium';
   }
 
   get pointsToNext(): number {
-    return Math.max(0, this.nextTierTarget - this.points);
+    return Math.max(0, this.nextTierTarget - this.tierExp);
   }
 
   get tierProgressPercent(): number {
-    return Math.min(100, Math.round((this.points / this.nextTierTarget) * 100));
+    return Math.min(100, Math.round((this.tierExp / this.nextTierTarget) * 100));
   }
 
   get referralCode(): string {
@@ -95,10 +98,18 @@ export class ProfilePage implements OnInit {
 
   ngOnInit(): void {
     this.loadProfile();
+    this.updatesSub = this.loyaltyService.updates$.subscribe(() => {
+      this.loadProfile();
+      this.cdr.detectChanges();
+    });
   }
 
   ionViewWillEnter(): void {
     this.loadProfile();
+  }
+
+  ngOnDestroy(): void {
+    this.updatesSub?.unsubscribe();
   }
 
   async loadProfile(done?: () => void): Promise<void> {
@@ -106,9 +117,13 @@ export class ProfilePage implements OnInit {
     this.miniQrDataUrl = await this.loyaltyService.generateQrDataUrl(phone);
     this.cdr.detectChanges();
 
-    this.loyaltyService.getMemberDetails(phone).subscribe({
-      next: (data) => {
-        this.member = data;
+    forkJoin({
+      member: this.loyaltyService.getMemberDetails(phone),
+      exp: this.loyaltyService.getTierExp(phone),
+    }).subscribe({
+      next: ({ member, exp }) => {
+        this.member = member;
+        this.tierExp = exp;
         this.isLoading = false;
         this.cdr.detectChanges();
         done?.();
