@@ -128,6 +128,10 @@ export class LoyaltyService {
         map((res) => {
           const item = this.unwrapObject(res) as MemberDetailsModel | null;
           if (item && (item.Name || item.PhoneNumber || item.Email)) {
+            const deducted = this.getLocalDeductedPoints(queryPhone);
+            if (typeof item.Point === 'number' && deducted > 0) {
+              item.Point = Math.max(0, item.Point - deducted);
+            }
             this.setStoredProfile(item);
           }
           return item;
@@ -294,6 +298,23 @@ export class LoyaltyService {
     localStorage.setItem(this.getClaimedStorageKey(phone), JSON.stringify(items));
   }
 
+  private getDeductedPointsKey(phone?: string): string {
+    return `deducted_points_${this.getApiPhoneQuery(phone)}`;
+  }
+
+  getLocalDeductedPoints(phone?: string): number {
+    const raw = Number(localStorage.getItem(this.getDeductedPointsKey(phone)) || 0);
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
+  }
+
+  private addLocalDeductedPoints(points: number, phone?: string): void {
+    if (!points || points <= 0) {
+      return;
+    }
+    const current = this.getLocalDeductedPoints(phone);
+    localStorage.setItem(this.getDeductedPointsKey(phone), String(current + points));
+  }
+
   claimVoucherLocally(voucher: VoucherItem, phone?: string): VoucherItem {
     const queryPhone = this.getApiPhoneQuery(phone);
     const list = this.getLocalClaimedVouchers(queryPhone);
@@ -322,6 +343,11 @@ export class LoyaltyService {
 
     list.unshift(claimed);
     this.saveLocalClaimedVouchers(queryPhone, list);
+
+    if (voucher.pointsRequired && voucher.pointsRequired > 0) {
+      this.addLocalDeductedPoints(voucher.pointsRequired, queryPhone);
+    }
+
     return claimed;
   }
 
@@ -429,6 +455,25 @@ export class LoyaltyService {
           this.unwrapList(all).forEach((raw, idx) => {
             items.push(this.normalizeTransaction(raw, `all-${idx}`));
           });
+        }
+
+        // Include locally claimed vouchers with points cost if API didn't record a point deduction
+        const hasApiVoucherDeduction = this.unwrapList(redeemVoucher).length > 0;
+        if (!hasApiVoucherDeduction) {
+          this.getLocalClaimedVouchers(queryPhone)
+            .filter((v) => (v.pointsRequired ?? 0) > 0)
+            .forEach((v) => {
+              const ts = v.claimedAt ?? Date.now();
+              items.push({
+                id: `claim-${v.id}`,
+                title: `Claimed: ${v.name}`,
+                description: v.isUsed ? 'Used' : 'Claimed',
+                date: this.formatDateTime(new Date(ts).toISOString()),
+                timestamp: ts,
+                points: -(v.pointsRequired ?? 0),
+                type: 'redeem',
+              });
+            });
         }
 
         return items.sort((a, b) => b.timestamp - a.timestamp);
