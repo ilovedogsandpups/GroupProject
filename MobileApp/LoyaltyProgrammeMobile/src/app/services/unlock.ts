@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 import { Capacitor } from '@capacitor/core';
 import { ToastController } from '@ionic/angular/lazy';
+import { Subject } from 'rxjs';
 
 const BIOMETRIC_QR_KEY = 'biometric_qr_enabled';
 
@@ -10,7 +11,13 @@ const BIOMETRIC_QR_KEY = 'biometric_qr_enabled';
 })
 export class Unlock {
   private readonly toastCtrl = inject(ToastController);
+  private readonly qrSheetTrigger$ = new Subject<void>();
+  readonly openQrSheet$ = this.qrSheetTrigger$.asObservable();
   unlocked = false;
+
+  requestOpenQrSheet(): void {
+    this.qrSheetTrigger$.next();
+  }
 
   isBiometricEnabled(): boolean {
     const raw = localStorage.getItem(BIOMETRIC_QR_KEY);

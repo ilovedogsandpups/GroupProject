@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { LoyaltyService } from '../services/loyalty.service';
 import { Unlock } from '../services/unlock';
 
@@ -10,7 +11,7 @@ const QR_REFRESH_SECONDS = 120;
   styleUrls: ['./tabs.page.scss'],
   standalone: false,
 })
-export class TabsPage implements OnDestroy {
+export class TabsPage implements OnInit, OnDestroy {
   private readonly loyaltyService = inject(LoyaltyService);
   private readonly unlock = inject(Unlock);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -23,6 +24,13 @@ export class TabsPage implements OnDestroy {
   countdown = QR_REFRESH_SECONDS;
   isExpired = false;
   private timerId: ReturnType<typeof setInterval> | null = null;
+  private qrTriggerSub?: Subscription;
+
+  ngOnInit(): void {
+    this.qrTriggerSub = this.unlock.openQrSheet$.subscribe(() => {
+      this.openQrSheet();
+    });
+  }
 
   get formattedCountdown(): string {
     const mins = Math.floor(this.countdown / 60);
@@ -85,6 +93,7 @@ export class TabsPage implements OnDestroy {
 
   ngOnDestroy(): void {
     document.body.classList.remove('qr-modal-open');
+    this.qrTriggerSub?.unsubscribe();
     this.stopTimer();
   }
 }

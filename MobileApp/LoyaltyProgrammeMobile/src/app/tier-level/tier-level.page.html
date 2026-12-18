@@ -1,4 +1,8 @@
 <ion-content [fullscreen]="true" class="tier-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh tier..."></ion-refresher-content>
+  </ion-refresher>
+
   <div class="page-header">
     <div class="top-bar">
       <button type="button" class="back-btn" (click)="goBack()" aria-label="Back">

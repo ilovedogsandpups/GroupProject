@@ -9,7 +9,7 @@
 
     <ion-segment
       [value]="activeTab"
-      (ionChange)="activeTab = $any($event.detail.value)"
+      (ionChange)="onTabChange($any($event.detail.value))"
       class="voucher-segment"
     >
       <ion-segment-button value="all">
@@ -23,14 +23,6 @@
 
   <div class="page-body">
     <div class="status-filter-row">
-      <button
-        type="button"
-        class="filter-chip"
-        [class.active]="statusFilter === 'all'"
-        (click)="setStatusFilter('all')"
-      >
-        All ({{ baseVouchers.length }})
-      </button>
       <button
         type="button"
         class="filter-chip"
@@ -57,8 +49,16 @@
     } @else if (displayedVouchers.length === 0) {
       <div class="empty-card">
         <ion-icon name="ticket-outline"></ion-icon>
-        <h3>No Vouchers Available</h3>
-        <p>Check back later for new restaurant rewards and offers.</p>
+        @if (activeTab === 'mine' && myVouchers.length === 0) {
+          <h3>No Vouchers in Your Account</h3>
+          <p>You haven't claimed any vouchers yet. Earn points and redeem rewards to see them here.</p>
+        } @else if (statusFilter === 'active') {
+          <h3>No Active Vouchers</h3>
+          <p>There are no active vouchers available right now.</p>
+        } @else {
+          <h3>No Expired Vouchers</h3>
+          <p>You have no expired vouchers.</p>
+        }
       </div>
     } @else {
       <div class="card-list">

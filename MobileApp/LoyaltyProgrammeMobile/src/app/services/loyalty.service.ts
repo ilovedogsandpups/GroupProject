@@ -166,20 +166,58 @@ export class LoyaltyService {
   }
 
   getAllVouchers(): Observable<VoucherItem[]> {
-    return this.api.get<unknown>('/api/MemberVoucher/GetAllVoucher').pipe(
-      map((res) => this.unwrapList(res).map((item, idx) => this.normalizeVoucher(item, idx))),
+    const queryPhone = this.getApiPhoneQuery();
+    return forkJoin({
+      catalog: this.api
+        .get<unknown>('/api/MemberVoucher/GetAllVoucher')
+        .pipe(catchError(() => of([]))),
+      available: this.api
+        .post<unknown>('/api/MemberVoucher/GetVoucherByPhone', { PhoneNumber: queryPhone })
+        .pipe(catchError(() => of([]))),
+    }).pipe(
+      map(({ catalog, available }) => {
+        const merged = new Map<string, VoucherItem>();
+        [...this.unwrapList(catalog), ...this.unwrapList(available)].forEach((raw, idx) => {
+          const item = this.normalizeVoucher(raw, idx);
+          if (!merged.has(item.id)) {
+            merged.set(item.id, item);
+          }
+        });
+        return Array.from(merged.values());
+      }),
       catchError(() => of([]))
     );
   }
 
+  /**
+   * Fetches only vouchers actually claimed/owned by this member account.
+   */
   getMemberVouchers(phone?: string): Observable<VoucherItem[]> {
     const queryPhone = this.getApiPhoneQuery(phone);
-    return this.api
-      .post<unknown>('/api/MemberVoucher/GetVoucherByPhone', { PhoneNumber: queryPhone })
-      .pipe(
-        map((res) => this.unwrapList(res).map((item, idx) => this.normalizeVoucher(item, idx))),
-        catchError(() => of([]))
-      );
+    return forkJoin({
+      histories: this.api
+        .post<unknown>('/api/MemberAccount/GetMemberVoucherHistories', {
+          PhoneNumber: queryPhone,
+        })
+        .pipe(catchError(() => of([]))),
+      redeemed: this.api
+        .post<unknown>('/api/History/GetRedeemVoucherRecordByPhoneNumber', {
+          PhoneNumber: queryPhone,
+        })
+        .pipe(catchError(() => of([]))),
+    }).pipe(
+      map(({ histories, redeemed }) => {
+        const merged = new Map<string, VoucherItem>();
+        [...this.unwrapList(histories), ...this.unwrapList(redeemed)].forEach((raw, idx) => {
+          const item = this.normalizeVoucher(raw, idx);
+          if (!merged.has(item.id)) {
+            merged.set(item.id, item);
+          }
+        });
+        return Array.from(merged.values());
+      }),
+      catchError(() => of([]))
+    );
   }
 
   getNotifications(phone?: string): Observable<NotificationItem[]> {
@@ -340,7 +378,7 @@ export class LoyaltyService {
         raw['name'] ??
         'Loyalty Voucher'
     );
-    const description = String(
+    const rawDesc = String(
       raw['Description'] ??
         raw['description'] ??
         raw['Terms'] ??
@@ -348,6 +386,9 @@ export class LoyaltyService {
         raw['Remark'] ??
         'Present this voucher at the counter to enjoy your reward.'
     );
+    const description =
+      rawDesc.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() ||
+      'Present this voucher at the counter to enjoy your reward.';
     const expiryRaw =
       raw['ExpiryDate'] ??
       raw['expiryDate'] ??

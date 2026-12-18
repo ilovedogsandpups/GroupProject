@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
-import { NavController } from '@ionic/angular/lazy';
+import { NavController, RefresherCustomEvent } from '@ionic/angular/lazy';
 import { LoyaltyService, MemberDetailsModel } from '../services/loyalty.service';
 
 interface TierInfo {
@@ -32,28 +32,28 @@ export class TierLevelPage implements OnInit {
       minPoints: 0,
       maxPoints: 999,
       perks: ['Earn 1 point per RM1 spent', 'Birthday reward voucher'],
-      color: '#6366f1',
+      color: '#168068',
     },
     {
       name: 'Medium',
       minPoints: 1000,
       maxPoints: 1999,
       perks: ['All Beginner perks', '1.2x bonus points on weekends', 'Free drink voucher monthly'],
-      color: '#4f46e5',
+      color: '#0f5c4d',
     },
     {
       name: 'Gold',
       minPoints: 2000,
       maxPoints: 4999,
       perks: ['All Medium perks', '1.5x bonus points', 'Priority queue & exclusive promos'],
-      color: '#f59e0b',
+      color: '#d97706',
     },
     {
       name: 'Platinum',
       minPoints: 5000,
       maxPoints: null,
       perks: ['All Gold perks', '2x points on all orders', 'VIP dining invitations'],
-      color: '#7c3aed',
+      color: '#064e3b',
     },
   ];
 
@@ -62,8 +62,10 @@ export class TierLevelPage implements OnInit {
   }
 
   get currentTier(): string {
-    if (this.member?.Tier?.trim()) {
-      return this.member.Tier.trim();
+    const apiTier = this.member?.Tier?.trim();
+    const knownTiers = new Set(['beginner', 'medium', 'gold', 'platinum']);
+    if (apiTier && knownTiers.has(apiTier.toLowerCase())) {
+      return apiTier;
     }
     if (this.points >= 5000) return 'Platinum';
     if (this.points >= 2000) return 'Gold';
@@ -101,19 +103,25 @@ export class TierLevelPage implements OnInit {
     this.loadMember();
   }
 
-  loadMember(): void {
+  loadMember(done?: () => void): void {
     const phone = this.loyaltyService.getMemberPhone();
     this.loyaltyService.getMemberDetails(phone).subscribe({
       next: (data) => {
         this.member = data;
         this.isLoading = false;
         this.cdr.detectChanges();
+        done?.();
       },
       error: () => {
         this.isLoading = false;
         this.cdr.detectChanges();
+        done?.();
       },
     });
+  }
+
+  handleRefresh(event: RefresherCustomEvent): void {
+    this.loadMember(() => event.target.complete());
   }
 
   isTierUnlocked(tier: TierInfo): boolean {

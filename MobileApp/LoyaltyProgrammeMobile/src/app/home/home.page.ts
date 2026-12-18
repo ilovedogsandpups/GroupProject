@@ -56,7 +56,7 @@ export class HomePage implements OnInit {
     }).subscribe({
       next: ({ member, vouchers, transactions }) => {
         this.member = member;
-        this.vouchers = vouchers;
+        this.vouchers = vouchers.filter((v) => !v.isExpired);
         this.recentTransactions = transactions.slice(0, 3);
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -82,11 +82,7 @@ export class HomePage implements OnInit {
     this.router.navigateByUrl('/tabs/transactions');
   }
 
-  async openQrPage(): Promise<void> {
-    const verified = await this.unlock.verifyForQr();
-    if (!verified) {
-      return;
-    }
-    this.router.navigateByUrl('/tabs/qr-code', { state: { biometricVerified: true } });
+  openQrPage(): void {
+    this.unlock.requestOpenQrSheet();
   }
 }

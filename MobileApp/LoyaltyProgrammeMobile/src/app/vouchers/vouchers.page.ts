@@ -3,7 +3,7 @@ import { RefresherCustomEvent } from '@ionic/angular/lazy';
 import { forkJoin } from 'rxjs';
 import { LoyaltyService, VoucherItem } from '../services/loyalty.service';
 
-export type VoucherStatusFilter = 'all' | 'active' | 'expired';
+export type VoucherStatusFilter = 'active' | 'expired';
 
 @Component({
   selector: 'app-vouchers',
@@ -18,7 +18,7 @@ export class VouchersPage implements OnInit {
   allVouchers: VoucherItem[] = [];
   myVouchers: VoucherItem[] = [];
   activeTab: 'all' | 'mine' = 'all';
-  statusFilter: VoucherStatusFilter = 'all';
+  statusFilter: VoucherStatusFilter = 'active';
   selectedVoucher: VoucherItem | null = null;
   isLoading = true;
 
@@ -35,13 +35,9 @@ export class VouchersPage implements OnInit {
   }
 
   get displayedVouchers(): VoucherItem[] {
-    if (this.statusFilter === 'active') {
-      return this.baseVouchers.filter((v) => !v.isExpired);
-    }
-    if (this.statusFilter === 'expired') {
-      return this.baseVouchers.filter((v) => v.isExpired);
-    }
-    return this.baseVouchers;
+    return this.statusFilter === 'expired'
+      ? this.baseVouchers.filter((v) => v.isExpired)
+      : this.baseVouchers.filter((v) => !v.isExpired);
   }
 
   ngOnInit(): void {
@@ -50,6 +46,12 @@ export class VouchersPage implements OnInit {
 
   ionViewWillEnter(): void {
     this.loadVouchers();
+  }
+
+  onTabChange(tab: 'all' | 'mine'): void {
+    this.activeTab = tab;
+    this.statusFilter = 'active';
+    this.cdr.detectChanges();
   }
 
   setStatusFilter(filter: VoucherStatusFilter): void {

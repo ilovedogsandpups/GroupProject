@@ -45,21 +45,26 @@ export class ProfilePage implements OnInit {
   }
 
   get currentTier(): string {
-    if (this.member?.Tier?.trim()) {
-      return this.member.Tier.trim();
+    const apiTier = this.member?.Tier?.trim();
+    const knownTiers = new Set(['beginner', 'medium', 'gold', 'platinum']);
+    if (apiTier && knownTiers.has(apiTier.toLowerCase())) {
+      return apiTier;
     }
+    if (this.points >= 5000) return 'Platinum';
     if (this.points >= 2000) return 'Gold';
     if (this.points >= 1000) return 'Medium';
     return 'Beginner';
   }
 
   get nextTierTarget(): number {
+    if (this.points >= 5000) return 5000;
     if (this.points >= 2000) return 5000;
     if (this.points >= 1000) return 2000;
     return 1000;
   }
 
   get nextTierName(): string {
+    if (this.points >= 5000) return 'Platinum';
     if (this.points >= 2000) return 'Platinum';
     if (this.points >= 1000) return 'Gold';
     return 'Medium';
@@ -120,12 +125,8 @@ export class ProfilePage implements OnInit {
     this.loadProfile(() => event.target.complete());
   }
 
-  async openQrCode(): Promise<void> {
-    const verified = await this.unlock.verifyForQr();
-    if (!verified) {
-      return;
-    }
-    this.router.navigateByUrl('/tabs/qr-code', { state: { biometricVerified: true } });
+  openQrCode(): void {
+    this.unlock.requestOpenQrSheet();
   }
 
   openEditProfile(): void {
