@@ -298,21 +298,11 @@ export class LoyaltyService {
     localStorage.setItem(this.getClaimedStorageKey(phone), JSON.stringify(items));
   }
 
-  private getDeductedPointsKey(phone?: string): string {
-    return `deducted_points_${this.getApiPhoneQuery(phone)}`;
-  }
-
   getLocalDeductedPoints(phone?: string): number {
-    const raw = Number(localStorage.getItem(this.getDeductedPointsKey(phone)) || 0);
-    return Number.isFinite(raw) && raw > 0 ? raw : 0;
-  }
-
-  private addLocalDeductedPoints(points: number, phone?: string): void {
-    if (!points || points <= 0) {
-      return;
-    }
-    const current = this.getLocalDeductedPoints(phone);
-    localStorage.setItem(this.getDeductedPointsKey(phone), String(current + points));
+    return this.getLocalClaimedVouchers(phone).reduce(
+      (sum, v) => sum + (v.pointsRequired ?? 0),
+      0
+    );
   }
 
   claimVoucherLocally(voucher: VoucherItem, phone?: string): VoucherItem {
@@ -343,10 +333,6 @@ export class LoyaltyService {
 
     list.unshift(claimed);
     this.saveLocalClaimedVouchers(queryPhone, list);
-
-    if (voucher.pointsRequired && voucher.pointsRequired > 0) {
-      this.addLocalDeductedPoints(voucher.pointsRequired, queryPhone);
-    }
 
     return claimed;
   }
@@ -654,7 +640,9 @@ export class LoyaltyService {
     );
 
     const dateRaw = String(
-      raw['CreateDate'] ??
+      raw['DateTime'] ??
+        raw['dateTime'] ??
+        raw['CreateDate'] ??
         raw['createDate'] ??
         raw['TransactionDate'] ??
         raw['RedeemDate'] ??
