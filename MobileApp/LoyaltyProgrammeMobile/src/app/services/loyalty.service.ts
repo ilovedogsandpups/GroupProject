@@ -573,6 +573,9 @@ export class LoyaltyService {
   }
 
   async generateQrDataUrl(payload: string): Promise<string> {
+    if (!payload || !payload.trim()) {
+      return '';
+    }
     return QRCode.toDataURL(payload, {
       width: 240,
       margin: 1,

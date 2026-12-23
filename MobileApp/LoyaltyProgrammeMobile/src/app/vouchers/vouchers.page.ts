@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
-import { Subscription, forkJoin } from 'rxjs';
+import { Subscription, Observable, forkJoin } from 'rxjs';
 import {
   CatalogItem,
   CatalogItemKind,
@@ -190,7 +190,7 @@ export class VouchersPage implements OnInit, OnDestroy {
 
     this.isDetailLoading = true;
     const phone = this.loyaltyService.getMemberPhone();
-    const detail$ =
+    const detail$: Observable<CatalogItem | null> =
       item.kind === 'voucher'
         ? this.loyaltyService.getVoucherById(lookupId, phone)
         : this.loyaltyService.getRewardById(lookupId);

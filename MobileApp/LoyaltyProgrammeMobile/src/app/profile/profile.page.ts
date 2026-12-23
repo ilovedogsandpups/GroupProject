@@ -115,8 +115,19 @@ export class ProfilePage implements OnInit, OnDestroy {
 
   async loadProfile(done?: () => void): Promise<void> {
     const phone = this.loyaltyService.getMemberPhone();
-    this.miniQrDataUrl = await this.loyaltyService.generateQrDataUrl(phone);
-    this.cdr.detectChanges();
+    if (phone) {
+      this.miniQrDataUrl = await this.loyaltyService.generateQrDataUrl(phone);
+      this.cdr.detectChanges();
+    } else {
+      this.miniQrDataUrl = '';
+    }
+
+    if (!phone) {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+      done?.();
+      return;
+    }
 
     forkJoin({
       member: this.loyaltyService.getMemberDetails(phone),
