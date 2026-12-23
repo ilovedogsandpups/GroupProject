@@ -69,21 +69,20 @@
         </button>
       </div>
 
-      <button type="button" class="tier-banner" (click)="openTierLevel()">
+      <div class="tier-banner">
         <div class="tier-top">
           <div>
-            <span class="tier-pts">{{ tierExp | number }}</span>
-            <span class="tier-label">EXP / <strong>{{ currentTier }}</strong> level</span>
+            <span class="tier-pts">{{ points | number }}</span>
+            <span class="tier-label">pts</span>
           </div>
-          <span class="spendable-pill">{{ points | number }} pts</span>
+          @if (currentTier) {
+            <span class="spendable-pill">
+              <ion-icon name="ribbon-outline"></ion-icon>
+              {{ currentTier }}
+            </span>
+          }
         </div>
-        <div class="tier-progress-track">
-          <div class="tier-progress-fill" [style.width.%]="tierProgressPercent"></div>
-        </div>
-        <span class="tier-hint">
-          {{ pointsToNext | number }} EXP more to reach {{ nextTierName }} level
-        </span>
-      </button>
+      </div>
     </div>
 
     <!-- Referral Card -->

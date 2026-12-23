@@ -40,7 +40,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
     const subPages = new Set([
       '/register',
-      '/tier-level',
       '/notifications',
       '/settings',
       '/edit-profile',

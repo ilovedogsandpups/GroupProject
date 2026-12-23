@@ -39,15 +39,7 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   get memberTier(): string {
-    const apiTier = this.member?.Tier?.trim();
-    if (apiTier) {
-      return apiTier;
-    }
-    const pts = this.memberPoints;
-    if (pts >= 5000) return 'Platinum';
-    if (pts >= 2000) return 'Gold';
-    if (pts >= 1000) return 'Medium';
-    return 'Beginner';
+    return this.member?.Tier?.trim() || '';
   }
 
   ngOnInit(): void {

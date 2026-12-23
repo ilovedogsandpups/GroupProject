@@ -168,19 +168,15 @@
 }
 
 .tier-banner {
-  border: none;
   width: 100%;
-  text-align: left;
   background: linear-gradient(135deg, #0d3b32 0%, #0f5c4d 60%, #168068 100%);
-  padding: 14px 18px 16px;
+  padding: 14px 18px;
   color: #ffffff;
-  cursor: pointer;
 
   .tier-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
 
     .tier-pts {
       font-size: 22px;
@@ -194,37 +190,20 @@
     }
 
     .spendable-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: rgba(255, 255, 255, 0.2);
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
     }
 
     ion-icon {
-      font-size: 18px;
-      opacity: 0.85;
+      font-size: 14px;
+      opacity: 0.95;
     }
-  }
-
-  .tier-progress-track {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.25);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 6px;
-
-    .tier-progress-fill {
-      height: 100%;
-      background: #6ee7b7;
-      border-radius: 999px;
-      transition: width 0.4s ease;
-    }
-  }
-
-  .tier-hint {
-    font-size: 11px;
-    opacity: 0.88;
   }
 }
 

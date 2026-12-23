@@ -117,28 +117,6 @@ export class LoyaltyService {
   }
 
   /**
-   * Computes tier EXP strictly from API earned point transactions and API member balance.
-   */
-  getTierExp(phone?: string): Observable<number> {
-    const queryPhone = this.getApiPhoneQuery(phone);
-    if (!queryPhone) {
-      return of(0);
-    }
-    return forkJoin({
-      txs: this.getPointTransactions(queryPhone),
-      member: this.getMemberDetails(queryPhone),
-    }).pipe(
-      map(({ txs, member }) => {
-        const totalEarned = txs
-          .filter((t) => t.points > 0)
-          .reduce((sum, t) => sum + t.points, 0);
-        return Math.max(totalEarned, member?.Point ?? 0);
-      }),
-      catchError(() => of(0))
-    );
-  }
-
-  /**
    * Fetches fresh member profile and point balance from POST /api/MemberDetails/GetMemberDetails.
    */
   getMemberDetails(phone?: string): Observable<MemberDetailsModel | null> {

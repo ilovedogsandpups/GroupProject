@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavController, RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
-import { Subscription, forkJoin } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoyaltyService, MemberDetailsModel } from '../services/loyalty.service';
 import { Unlock } from '../services/unlock';
@@ -22,7 +22,6 @@ export class ProfilePage implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   member: MemberDetailsModel | null = null;
-  tierExp = 0;
   miniQrDataUrl = '';
   isLoading = true;
   isLogoutModalOpen = false;
@@ -49,37 +48,7 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
   get currentTier(): string {
-    const apiTier = this.member?.Tier?.trim();
-    const knownTiers = new Set(['beginner', 'medium', 'gold', 'platinum']);
-    if (apiTier && knownTiers.has(apiTier.toLowerCase())) {
-      return apiTier;
-    }
-    if (this.tierExp >= 5000) return 'Platinum';
-    if (this.tierExp >= 2000) return 'Gold';
-    if (this.tierExp >= 1000) return 'Medium';
-    return 'Beginner';
-  }
-
-  get nextTierTarget(): number {
-    if (this.tierExp >= 5000) return 5000;
-    if (this.tierExp >= 2000) return 5000;
-    if (this.tierExp >= 1000) return 2000;
-    return 1000;
-  }
-
-  get nextTierName(): string {
-    if (this.tierExp >= 5000) return 'Platinum';
-    if (this.tierExp >= 2000) return 'Platinum';
-    if (this.tierExp >= 1000) return 'Gold';
-    return 'Medium';
-  }
-
-  get pointsToNext(): number {
-    return Math.max(0, this.nextTierTarget - this.tierExp);
-  }
-
-  get tierProgressPercent(): number {
-    return Math.min(100, Math.round((this.tierExp / this.nextTierTarget) * 100));
+    return this.member?.Tier?.trim() || '';
   }
 
   get referralCode(): string {
@@ -129,13 +98,9 @@ export class ProfilePage implements OnInit, OnDestroy {
       return;
     }
 
-    forkJoin({
-      member: this.loyaltyService.getMemberDetails(phone),
-      exp: this.loyaltyService.getTierExp(phone),
-    }).subscribe({
-      next: ({ member, exp }) => {
+    this.loyaltyService.getMemberDetails(phone).subscribe({
+      next: (member) => {
         this.member = member;
-        this.tierExp = exp;
         this.isLoading = false;
         this.cdr.detectChanges();
         done?.();
@@ -162,10 +127,6 @@ export class ProfilePage implements OnInit, OnDestroy {
 
   openSettings(): void {
     this.router.navigateByUrl('/settings');
-  }
-
-  openTierLevel(): void {
-    this.router.navigateByUrl('/tier-level');
   }
 
   openNotifications(): void {

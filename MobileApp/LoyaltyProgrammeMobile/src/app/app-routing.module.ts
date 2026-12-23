@@ -47,11 +47,6 @@ const routes: Routes = [
     loadChildren: () => import('./qr-code/qr-code.module').then( m => m.QrCodePageModule)
   },
   {
-    path: 'tier-level',
-    canActivate: [authGuard],
-    loadChildren: () => import('./tier-level/tier-level.module').then( m => m.TierLevelPageModule)
-  },
-  {
     path: 'notifications',
     canActivate: [authGuard],
     loadChildren: () => import('./notifications/notifications.module').then( m => m.NotificationsPageModule)

@@ -9,10 +9,12 @@
         <span class="greeting-sub">Welcome back</span>
         <h1>Hi, {{ memberName }}</h1>
       </div>
-      <span class="tier-pill">
-        <ion-icon name="ribbon-outline"></ion-icon>
-        {{ memberTier }}
-      </span>
+      @if (memberTier) {
+        <span class="tier-pill">
+          <ion-icon name="ribbon-outline"></ion-icon>
+          {{ memberTier }}
+        </span>
+      }
     </div>
   </div>
 
