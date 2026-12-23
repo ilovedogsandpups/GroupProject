@@ -1,0 +1,45 @@
+$font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+$font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+// Brand & sidebar palette (elevated emerald hospitality theme)
+$sidebar-bg-top: #0f2c27;
+$sidebar-bg-bottom: #081a17;
+$sidebar-border: rgba(255, 255, 255, 0.08);
+$sidebar-text: rgba(226, 240, 236, 0.72);
+$sidebar-text-active: #ffffff;
+
+$brand-primary: #0d7a67;
+$brand-primary-hover: #0a6353;
+$brand-primary-soft: #e6f4f1;
+$brand-glow: rgba(13, 122, 103, 0.16);
+
+// Surfaces & text
+$canvas-bg: #f4f7f6;
+$surface: #ffffff;
+$surface-subtle: #f8faf9;
+$border: #e1e8e5;
+$border-strong: #cdd8d4;
+$ink: #10231f;
+$ink-muted: #5a6e69;
+$ink-soft: #819590;
+
+// Semantic accents
+$emerald-bg: #e5f6ef;
+$emerald-ink: #0a6a4d;
+$amber-bg: #fef3dc;
+$amber-ink: #a15c07;
+$slate-bg: #edf1f0;
+$slate-ink: #516460;
+$danger-bg: #fdecea;
+$danger-ink: #b42318;
+
+// Layout & sizing (44px min touch target per design rules)
+$control-height: 44px;
+$radius-sm: 10px;
+$radius-md: 14px;
+$radius-lg: 18px;
+$sidebar-width: 260px;
+
+$shadow-sm: 0 1px 2px rgba(10, 31, 27, 0.05);
+$shadow-md: 0 10px 28px -12px rgba(10, 31, 27, 0.12), 0 2px 6px rgba(10, 31, 27, 0.04);
+$shadow-modal: 0 28px 64px -16px rgba(8, 26, 23, 0.34);

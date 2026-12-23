@@ -1,0 +1,164 @@
+@model AdminPortal.Models.PointRecordsIndexViewModel
+@{
+    ViewData["Title"] = "Point records";
+    ViewData["Subtitle"] = "All points awarded across outlets, newest first";
+
+    string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1) return parts[0][0].ToString().ToUpperInvariant();
+        return $"{parts[0][0]}{parts[^1][0]}".ToUpperInvariant();
+    }
+
+    int GetTone(int id) => Math.Abs(id) % 5;
+}
+
+@section TopbarActions {
+    <a asp-action="Index" asp-route-search="@Model.Search" class="btn btn-outline">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Refresh</span>
+    </a>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ApiError))
+{
+    <div class="alert alert-warning" role="alert">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <div>
+            <strong>@(Model.MissingCredentials ? "Local setup needed" : "Unable to load point records")</strong>
+            <p>@Model.ApiError</p>
+        </div>
+    </div>
+}
+
+<section class="kpi-grid" aria-label="Points summary">
+    <div class="kpi-card">
+        <span class="kpi-label">Total records</span>
+        <strong class="kpi-value">@Model.TotalRecords</strong>
+        <span class="kpi-hint">Point transactions logged</span>
+    </div>
+    <div class="kpi-card kpi-card--emerald">
+        <span class="kpi-label">Points awarded</span>
+        <strong class="kpi-value">@Model.TotalPointsAwarded.ToString("N0")</strong>
+        <span class="kpi-hint">RM1 = 1 pt (rounded down)</span>
+    </div>
+    <div class="kpi-card kpi-card--amber">
+        <span class="kpi-label">Customers served</span>
+        <strong class="kpi-value">@Model.UniqueCustomers</strong>
+        <span class="kpi-hint">Distinct phone / member IDs</span>
+    </div>
+    <div class="kpi-card kpi-card--slate">
+        <span class="kpi-label">Showing</span>
+        <strong class="kpi-value" id="showingCount">@Model.Records.Count</strong>
+        <span class="kpi-hint">Matching current search</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-toolbar">
+        <form method="get" asp-action="Index" class="search-form">
+            <div class="search-input-wrap">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="search"
+                       name="search"
+                       id="tableSearchInput"
+                       value="@Model.Search"
+                       placeholder="Search customer, phone, staff, or description..."
+                       autocomplete="off" />
+            </div>
+            <button type="submit" class="btn btn-ghost">Search</button>
+        </form>
+        <span class="toolbar-meta">Sorted newest first</span>
+    </div>
+
+    @if (Model.Records.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+            </div>
+            <h3>No point records yet</h3>
+            <p>
+                @(string.IsNullOrWhiteSpace(Model.Search)
+                    ? "Once the POS adds points for a customer, their award records will appear right here."
+                    : $"No records matched \"{Model.Search}\". Try a different name, phone number, or staff name.")
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data-table" id="filterableTable">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Description</th>
+                        <th>Points</th>
+                        <th>Staff</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Records)
+                    {
+                        var searchBlob = $"{r.MemberName} {r.MemberPhone} {r.StaffName} {r.Description} {r.MerchantId} {r.PointRecordId}".ToLowerInvariant();
+                        var pointsPositive = r.Point >= 0;
+                        <tr data-search="@searchBlob">
+                            <td>
+                                <div class="entity-cell">
+                                    <span class="avatar avatar-tone-@GetTone(r.Id)" aria-hidden="true">@GetInitials(r.MemberName ?? r.MemberPhone)</span>
+                                    <div class="entity-copy">
+                                        <span class="entity-name">@(string.IsNullOrWhiteSpace(r.MemberName) ? "Unknown member" : r.MemberName)</span>
+                                        <span class="entity-meta tabular">@(string.IsNullOrWhiteSpace(r.MemberPhone) ? "—" : r.MemberPhone)</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="entity-copy">
+                                    <span class="entity-name">@(string.IsNullOrWhiteSpace(r.Description) ? "Point adjustment" : r.Description)</span>
+                                    @if (!string.IsNullOrWhiteSpace(r.MerchantId))
+                                    {
+                                        <span class="entity-meta">Merchant: @r.MerchantId</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <span class="point-pill @(pointsPositive ? "point-pill--plus" : "point-pill--minus") tabular">
+                                    @(pointsPositive ? $"+{r.Point}" : r.Point.ToString()) pts
+                                </span>
+                            </td>
+                            <td>
+                                <span class="staff-label">@(string.IsNullOrWhiteSpace(r.StaffName) ? "—" : r.StaffName)</span>
+                            </td>
+                            <td class="tabular text-muted">
+                                @(r.DateAssign.HasValue ? r.DateAssign.Value.ToString("dd MMM yyyy, h:mm tt") : "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state is-hidden" id="clientEmptyState">
+            <h3>No matching point records</h3>
+            <p>Clear the search box to see all point records again.</p>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/phase2.js" asp-append-version="true"></script>
+}
