@@ -1,0 +1,76 @@
+<ion-content [fullscreen]="true" class="history-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh history..."></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-header">
+    <h1>History</h1>
+    <p>Points earned and redeemed</p>
+
+    <div class="summary-strip">
+      <div class="summary-pill earn">
+        <span class="s-label">Points Earned</span>
+        <span class="s-val">+{{ totalEarned | number }} pts</span>
+      </div>
+      <div class="summary-pill redeem">
+        <span class="s-label">Points Redeemed</span>
+        <span class="s-val">-{{ totalRedeemed | number }} pts</span>
+      </div>
+    </div>
+
+    <ion-segment
+      [value]="filter"
+      (ionChange)="filter = $any($event.detail.value)"
+      class="history-segment"
+    >
+      <ion-segment-button value="all">
+        <ion-label>All</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="earn">
+        <ion-label>Earned</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="redeem">
+        <ion-label>Redeemed</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="page-body">
+    @if (isLoading) {
+      <div class="loading-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Loading history...</span>
+      </div>
+    } @else if (filteredTransactions.length === 0) {
+      <div class="empty-card">
+        <ion-icon name="receipt-outline"></ion-icon>
+        <h3>No Transactions Found</h3>
+        <p>Your earned points and reward redemptions will appear here.</p>
+      </div>
+    } @else {
+      <div class="card-list">
+        @for (item of filteredTransactions; track item.id) {
+          <div class="history-card">
+            <div class="card-icon" [class.redeem]="item.type === 'redeem'">
+              <ion-icon
+                [name]="item.type === 'redeem' ? 'gift-outline' : 'restaurant-outline'"
+              ></ion-icon>
+            </div>
+            <div class="card-info">
+              <span class="card-title">{{ item.title }}</span>
+              <span class="card-date">
+                {{ item.date }}
+                @if (item.description) {
+                  • {{ item.description }}
+                }
+              </span>
+            </div>
+            <span class="card-pts" [class.redeem]="item.type === 'redeem'">
+              {{ item.points > 0 ? '+' + item.points : item.points }}
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

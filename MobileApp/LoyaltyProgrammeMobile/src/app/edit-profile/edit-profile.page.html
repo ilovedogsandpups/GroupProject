@@ -1,0 +1,76 @@
+<ion-content [fullscreen]="true" class="edit-content">
+  <div class="page-header">
+    <div class="top-bar">
+      <button type="button" class="back-btn" (click)="goBack()" aria-label="Back">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <h1>Edit Profile</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <form (ngSubmit)="saveProfile()" class="edit-card">
+      <div class="avatar-upload">
+        <button type="button" class="avatar-picker" (click)="pickPhotoOptions()">
+          @if (imagePreview) {
+            <img [src]="imagePreview" alt="Profile photo" />
+          } @else {
+            <ion-icon name="person"></ion-icon>
+          }
+          <span class="cam-badge">
+            <ion-icon name="camera"></ion-icon>
+          </span>
+        </button>
+        <span class="avatar-hint">Tap photo to change</span>
+      </div>
+
+      <div class="input-group">
+        <label for="edit-name">Full Name</label>
+        <div class="input-box">
+          <ion-icon name="person-outline" class="field-icon"></ion-icon>
+          <input id="edit-name" type="text" name="name" [(ngModel)]="name" required />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="edit-email">Email</label>
+        <div class="input-box">
+          <ion-icon name="mail-outline" class="field-icon"></ion-icon>
+          <input id="edit-email" type="email" name="email" [(ngModel)]="email" required />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="edit-phone">Phone Number</label>
+        <div class="input-box disabled">
+          <ion-icon name="call-outline" class="field-icon"></ion-icon>
+          <input id="edit-phone" type="tel" name="phoneNumber" [ngModel]="phoneNumber" readonly />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="edit-birthday">Birthday</label>
+        <div class="input-box">
+          <ion-icon name="calendar-outline" class="field-icon"></ion-icon>
+          <input id="edit-birthday" type="date" name="birthday" [(ngModel)]="birthday" />
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-banner">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <ion-button type="submit" expand="block" class="save-btn" [disabled]="isSaving">
+        @if (isSaving) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Save Changes
+        }
+      </ion-button>
+    </form>
+  </div>
+</ion-content>

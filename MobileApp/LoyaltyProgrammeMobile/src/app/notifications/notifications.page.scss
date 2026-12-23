@@ -1,0 +1,166 @@
+.notif-content {
+  --background: #f2f7f5;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #0d3b32 0%, #0f5c4d 55%, #168068 100%);
+  padding: calc(var(--ion-safe-area-top, 16px) + 14px) 18px 26px;
+  border-bottom-left-radius: 28px;
+  border-bottom-right-radius: 28px;
+  color: #ffffff;
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .back-btn {
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .read-all-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .spacer {
+    width: 38px;
+  }
+}
+
+.page-body {
+  padding: 18px 20px 40px;
+}
+
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.empty-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 36px 24px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
+
+  ion-icon {
+    font-size: 42px;
+    color: #a5b4fc;
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+  }
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notif-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.05);
+
+  &.unread {
+    border-left: 4px solid #0f5c4d;
+  }
+
+  .notif-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #e6f4f0;
+    color: #0f5c4d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+
+  .notif-info {
+    flex: 1;
+    min-width: 0;
+
+    .notif-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 3px;
+    }
+
+    .notif-body {
+      margin: 0 0 5px;
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.45;
+    }
+
+    .notif-date {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+  }
+
+  .unread-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #0f5c4d;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+}

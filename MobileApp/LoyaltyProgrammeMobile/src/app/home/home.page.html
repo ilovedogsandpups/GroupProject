@@ -1,0 +1,90 @@
+<ion-content [fullscreen]="true" class="home-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh points..."></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="hero-header">
+    <div class="hero-top">
+      <div>
+        <span class="greeting-sub">Welcome back</span>
+        <h1>Hi, {{ memberName }}</h1>
+      </div>
+      <span class="tier-pill">
+        <ion-icon name="ribbon-outline"></ion-icon>
+        {{ memberTier }}
+      </span>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <!-- Points Banner Card -->
+    <div class="points-banner">
+      <div class="points-left">
+        <span class="points-label">My Points</span>
+        <div class="points-value-row">
+          @if (isLoading) {
+            <ion-spinner name="dots"></ion-spinner>
+          } @else {
+            <span class="points-number">{{ memberPoints | number }}</span>
+            <span class="points-unit">pts</span>
+          }
+        </div>
+        <span class="points-rule">Earn 1 point for every RM1 spent</span>
+      </div>
+      <div class="points-badge">
+        <ion-icon name="star"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Quick Action Strip -->
+    <div class="quick-grid">
+      <button type="button" class="quick-card" (click)="openQrPage()">
+        <div class="quick-icon qr">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </div>
+        <span class="quick-title">My QR Code</span>
+        <span class="quick-sub">Scan at counter</span>
+      </button>
+
+      <button type="button" class="quick-card" (click)="openVouchers()">
+        <div class="quick-icon voucher">
+          <ion-icon name="ticket-outline"></ion-icon>
+        </div>
+        <span class="quick-title">Vouchers</span>
+        <span class="quick-sub">{{ vouchers.length }} available</span>
+      </button>
+    </div>
+
+    <!-- Recent Points Activity -->
+    <div class="section-header">
+      <h2>Recent Activity</h2>
+      <button type="button" class="see-all-btn" (click)="openHistory()">See all</button>
+    </div>
+
+    @if (recentTransactions.length === 0 && !isLoading) {
+      <div class="empty-card">
+        <ion-icon name="receipt-outline"></ion-icon>
+        <p>No point transactions yet. Show your QR code at the counter to earn points!</p>
+      </div>
+    } @else {
+      <div class="activity-list">
+        @for (item of recentTransactions; track item.id) {
+          <div class="activity-card">
+            <div class="activity-icon" [class.redeem]="item.type === 'redeem'">
+              <ion-icon
+                [name]="item.type === 'redeem' ? 'gift-outline' : 'restaurant-outline'"
+              ></ion-icon>
+            </div>
+            <div class="activity-info">
+              <span class="activity-title">{{ item.title }}</span>
+              <span class="activity-date">{{ item.date }}</span>
+            </div>
+            <span class="activity-pts" [class.redeem]="item.type === 'redeem'">
+              {{ item.points > 0 ? '+' + item.points : item.points }} pts
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,32 @@
+<ion-content [fullscreen]="true" class="settings-content">
+  <div class="page-header">
+    <div class="top-bar">
+      <button type="button" class="back-btn" (click)="goBack()" aria-label="Back">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <h1>Settings</h1>
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="section-label">SECURITY</div>
+    <div class="settings-card">
+      <div class="setting-row">
+        <div class="setting-icon">
+          <ion-icon name="finger-print-outline"></ion-icon>
+        </div>
+        <div class="setting-info">
+          <span class="setting-title">Biometric Verification for QR Code</span>
+          <span class="setting-desc">
+            Require fingerprint, face unlock, or device PIN before showing your QR code
+          </span>
+        </div>
+        <ion-toggle
+          [checked]="biometricEnabled"
+          (ionChange)="onBiometricToggle($event)"
+        ></ion-toggle>
+      </div>
+    </div>
+  </div>
+</ion-content>

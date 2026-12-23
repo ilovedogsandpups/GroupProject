@@ -1,0 +1,92 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-wrapper">
+    <div class="auth-header">
+      <div class="brand-badge">
+        <ion-icon name="sparkles-outline"></ion-icon>
+      </div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to access your loyalty rewards</p>
+    </div>
+
+    <form (ngSubmit)="onLogin()" class="auth-form">
+      <ion-segment
+        [value]="loginMethod"
+        (ionChange)="onMethodChange($any($event.detail.value))"
+        class="method-segment"
+      >
+        <ion-segment-button value="email">
+          <ion-label>Email</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="phone">
+          <ion-label>Phone</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <div class="input-group">
+        <label for="login-identifier">{{ identifierLabel }}</label>
+        <div class="input-box">
+          <ion-icon [name]="identifierIcon" class="field-icon"></ion-icon>
+          <input
+            id="login-identifier"
+            [type]="identifierType"
+            name="identifier"
+            [(ngModel)]="identifier"
+            [placeholder]="identifierPlaceholder"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="login-password">Password</label>
+        <div class="input-box">
+          <ion-icon name="lock-closed-outline" class="field-icon"></ion-icon>
+          <input
+            id="login-password"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-btn"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-banner">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="submit-btn"
+        [disabled]="isLoading"
+      >
+        @if (isLoading) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Sign In
+        }
+      </ion-button>
+    </form>
+
+    <div class="auth-footer">
+      <span>Don't have an account?</span>
+      <button type="button" class="link-btn" (click)="goToRegister()">
+        Create Account
+      </button>
+    </div>
+  </div>
+</ion-content>

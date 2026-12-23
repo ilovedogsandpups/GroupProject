@@ -1,0 +1,121 @@
+<ion-tabs (ionTabsDidChange)="selected = $event.tab">
+<ion-tab-bar slot="bottom" class="floatBar">
+
+<div class="tabBg">
+<div class="side left"></div>
+<div class="mid">
+<svg width="140" height="64" viewBox="0 0 140 64">
+<path d="M0,0 C18,0 30,4 30,14 A40,40 0 0 0 110,14 C110,4 122,0 140,0 V64 H0 Z" />
+</svg>
+<div class="fill"></div>
+</div>
+<div class="side right"></div>
+</div>
+
+<ion-tab-button tab="home">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'home' ? 'home' : 'home-outline'"></ion-icon>
+</div>
+<ion-label>Home</ion-label>
+</ion-tab-button>
+<ion-tab-button tab="vouchers">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'vouchers' ? 'ticket' : 'ticket-outline'"></ion-icon>
+</div>
+<ion-label>Vouchers</ion-label>
+</ion-tab-button>
+<ion-tab-button class="centerTab" (click)="openQrSheet()">
+<div class="centerBtn">
+<ion-icon name="qr-code"></ion-icon>
+</div>
+</ion-tab-button>
+<ion-tab-button tab="transactions">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'transactions' ? 'receipt' : 'receipt-outline'"></ion-icon>
+</div>
+<ion-label>History</ion-label>
+</ion-tab-button>
+<ion-tab-button tab="profile">
+<div class="iconWrap">
+<ion-icon [name]="selected === 'profile' ? 'person' : 'person-outline'"></ion-icon>
+</div>
+<ion-label>Profile</ion-label>
+</ion-tab-button>
+</ion-tab-bar>
+</ion-tabs>
+
+<ion-modal
+  class="bottom-sheet"
+  [isOpen]="IsSheetOpen"
+  (didDismiss)="closeQrSheet()"
+  [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]"
+  [backdropBreakpoint]="0"
+  [backdropDismiss]="true"
+  [canDismiss]="true"
+  [handle]="true"
+>
+  <ng-template>
+    <div class="sheet-content">
+      <div class="sheet-top">
+        <span class="tag">Member QR Code</span>
+        <span class="timer-pill" [class.expired]="isExpired">
+          <ion-icon name="time-outline"></ion-icon>
+          {{ isExpired ? 'Expired' : formattedCountdown }}
+        </span>
+      </div>
+
+      <p class="sheet-subtitle">Show this unique QR code to the cashier at the counter</p>
+
+      <div class="qr-card">
+        <div class="qr-image-wrap">
+          @if (qrDataUrl) {
+            <img
+              [src]="qrDataUrl"
+              alt="Member QR Code"
+              class="qr-img"
+              [class.blurred]="isExpired"
+            />
+          } @else {
+            <ion-spinner name="crescent"></ion-spinner>
+          }
+
+          @if (isExpired) {
+            <div class="expired-overlay">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+              <span>QR Expired</span>
+              <ion-button size="small" class="overlay-regen-btn" (click)="regenerateQrCode()">
+                <ion-icon name="refresh-outline" slot="start"></ion-icon>
+                Generate New QR
+              </ion-button>
+            </div>
+          }
+        </div>
+
+        <span class="phone-label">{{ phoneNumber }}</span>
+        <span class="token-label">ID: {{ qrToken }}</span>
+      </div>
+
+      <div class="countdown-bar">
+        <div class="countdown-fill" [style.width.%]="progressPercent"></div>
+      </div>
+      <p class="countdown-note">
+        @if (isExpired) {
+          This QR code expired after 2 minutes. Generate a new one to continue.
+        } @else {
+          Expires in <strong>{{ countdown }}s</strong> — each QR code is single-use &amp; unique
+        }
+      </p>
+
+      <ion-button
+        expand="block"
+        [fill]="isExpired ? 'solid' : 'outline'"
+        class="refresh-btn"
+        (click)="regenerateQrCode()"
+      >
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        {{ isExpired ? 'Generate New QR Code' : 'Refresh New QR Code' }}
+      </ion-button>
+    </div>
+  </ng-template>
+</ion-modal>

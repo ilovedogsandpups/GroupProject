@@ -1,0 +1,58 @@
+<ion-content [fullscreen]="true" class="notif-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Pull to refresh notifications..."></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-header">
+    <div class="top-bar">
+      <button type="button" class="back-btn" (click)="goBack()" aria-label="Back">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <h1>Notifications</h1>
+      @if (notifications.length > 0) {
+        <button type="button" class="read-all-btn" (click)="markAllRead()">
+          Read all
+        </button>
+      } @else {
+        <div class="spacer"></div>
+      }
+    </div>
+  </div>
+
+  <div class="page-body">
+    @if (isLoading) {
+      <div class="loading-box">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Loading notifications...</span>
+      </div>
+    } @else if (notifications.length === 0) {
+      <div class="empty-card">
+        <ion-icon name="notifications-off-outline"></ion-icon>
+        <h3>No Notifications Yet</h3>
+        <p>You're all caught up! Point updates and reward alerts will appear here.</p>
+      </div>
+    } @else {
+      <div class="notif-list">
+        @for (item of notifications; track item.id) {
+          <div class="notif-card" [class.unread]="!item.isRead">
+            <div class="notif-icon">
+              <ion-icon name="notifications-outline"></ion-icon>
+            </div>
+            <div class="notif-info">
+              <span class="notif-title">{{ item.title }}</span>
+              @if (item.body) {
+                <p class="notif-body">{{ item.body }}</p>
+              }
+              @if (item.date) {
+                <span class="notif-date">{{ item.date }}</span>
+              }
+            </div>
+            @if (!item.isRead) {
+              <span class="unread-dot"></span>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

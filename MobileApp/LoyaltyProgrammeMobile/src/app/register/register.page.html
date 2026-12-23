@@ -1,0 +1,175 @@
+<ion-content [fullscreen]="true" class="auth-content">
+  <div class="auth-wrapper">
+    <div class="auth-header">
+      <div class="brand-badge">
+        <ion-icon name="person-add-outline"></ion-icon>
+      </div>
+      <h1>Create Account</h1>
+      <p>Join our loyalty programme and start earning rewards</p>
+    </div>
+
+    <form (ngSubmit)="onRegister()" class="auth-form">
+      <div class="avatar-upload">
+        <button type="button" class="avatar-picker" (click)="pickPhotoOptions()">
+          @if (imagePreview) {
+            <img [src]="imagePreview" alt="Profile preview" />
+          } @else {
+            <ion-icon name="camera-outline"></ion-icon>
+            <span>Photo</span>
+          }
+        </button>
+        @if (imagePreview) {
+          <button type="button" class="remove-photo-btn" (click)="removeImage()">
+            Remove photo
+          </button>
+        } @else {
+          <span class="avatar-hint">Tap to take a photo or choose from gallery</span>
+        }
+      </div>
+
+      <div class="input-group">
+        <label for="reg-name">Full Name *</label>
+        <div class="input-box">
+          <ion-icon name="person-outline" class="field-icon"></ion-icon>
+          <input
+            id="reg-name"
+            type="text"
+            name="name"
+            [(ngModel)]="name"
+            placeholder="John Doe"
+            autocomplete="name"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="reg-email">Email *</label>
+        <div class="input-box">
+          <ion-icon name="mail-outline" class="field-icon"></ion-icon>
+          <input
+            id="reg-email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="reg-phone">Phone Number *</label>
+        <div class="input-box">
+          <ion-icon name="call-outline" class="field-icon"></ion-icon>
+          <input
+            id="reg-phone"
+            type="tel"
+            name="phoneNumber"
+            [(ngModel)]="phoneNumber"
+            placeholder="0123456789"
+            autocomplete="tel"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="reg-password">Password *</label>
+        <div class="input-box">
+          <ion-icon name="lock-closed-outline" class="field-icon"></ion-icon>
+          <input
+            id="reg-password"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-btn"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="reg-birthday">Birthday</label>
+        <div class="input-box">
+          <ion-icon name="calendar-outline" class="field-icon"></ion-icon>
+          <input
+            id="reg-birthday"
+            type="date"
+            name="birthday"
+            [(ngModel)]="birthday"
+          />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="reg-referral">Referral Code</label>
+        <div class="input-box">
+          <ion-icon name="gift-outline" class="field-icon"></ion-icon>
+          <input
+            id="reg-referral"
+            type="text"
+            name="referralBy"
+            [(ngModel)]="referralBy"
+            placeholder="Optional referral code"
+          />
+        </div>
+      </div>
+
+      <div class="subscribe-row">
+        <div class="subscribe-text">
+          <span class="subscribe-title">Email Updates</span>
+          <span class="subscribe-desc">Receive promotions & reward alerts</span>
+        </div>
+        <ion-toggle
+          name="emailSubscribe"
+          [(ngModel)]="emailSubscribe"
+        ></ion-toggle>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-banner">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      @if (successMessage) {
+        <div class="success-banner">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <span>{{ successMessage }}</span>
+        </div>
+      }
+
+      <ion-button
+        type="submit"
+        expand="block"
+        class="submit-btn"
+        [disabled]="isLoading"
+      >
+        @if (isLoading) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Create Account
+        }
+      </ion-button>
+    </form>
+
+    <div class="auth-footer">
+      <span>Already have an account?</span>
+      <button type="button" class="link-btn" (click)="goToLogin()">
+        Sign In
+      </button>
+    </div>
+  </div>
+</ion-content>
