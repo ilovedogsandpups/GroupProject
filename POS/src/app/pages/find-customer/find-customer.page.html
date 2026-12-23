@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ merchantName }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onLogout()" fill="clear" color="light">
+        Log out
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="pos-container">
+    <div class="pos-card">
+      <ion-button
+        expand="block"
+        color="primary"
+        [disabled]="isLoading"
+        (click)="onScanQrCode()"
+      >
+        <ion-icon name="qr-code-outline" slot="start"></ion-icon>
+        <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+        Scan QR code
+      </ion-button>
+
+      <div class="divider-label">Or type the phone number</div>
+
+      <form (ngSubmit)="onFindByPhone()" class="phone-row">
+        <ion-input
+          name="phoneInput"
+          type="tel"
+          placeholder="01X-XXX XXXX"
+          [(ngModel)]="phoneInput"
+          [disabled]="isLoading"
+          class="pos-input-field phone-input"
+        ></ion-input>
+        <ion-button
+          type="submit"
+          fill="outline"
+          color="primary"
+          [disabled]="isLoading"
+          class="find-btn"
+        >
+          Find
+        </ion-button>
+      </form>
+    </div>
+
+    <div *ngIf="errorMessage" class="pos-error-banner">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="foundCustomer" class="pos-card customer-result">
+      <div class="customer-row" (click)="selectForSale()">
+        <span class="pos-avatar">{{ customerInitial }}</span>
+        <div class="customer-info">
+          <div class="customer-name">{{ foundCustomer?.Name || 'Customer' }}</div>
+          <div class="customer-meta">
+            {{ foundCustomer?.PhoneNumber }} · {{ foundCustomer?.Point ?? 0 }} pts
+          </div>
+          <div class="tap-hint">Tap to add sale &amp; points</div>
+        </div>
+        <ion-icon name="chevron-forward-outline" color="medium"></ion-icon>
+      </div>
+
+      <div class="quick-actions">
+        <ion-button expand="block" color="primary" (click)="selectForSale()">
+          Add Sale &amp; Points
+        </ion-button>
+        <div class="secondary-actions">
+          <ion-button expand="block" fill="outline" color="primary" (click)="openVouchers()">
+            Give Voucher
+          </ion-button>
+          <ion-button expand="block" fill="outline" color="primary" (click)="openTransactions()">
+            Transactions
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

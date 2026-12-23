@@ -1,0 +1,108 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Cashier POS</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="pos-container">
+    <div class="login-hero">
+      <div class="step-badge">Step {{ step }} of 2</div>
+      <h1>{{ step === 1 ? 'Manager Login' : 'Merchant Login' }}</h1>
+      <p>
+        {{
+          step === 1
+            ? 'Authenticate this POS terminal with the loyalty API.'
+            : 'Sign in with your Merchant ID and password to serve customers.'
+        }}
+      </p>
+    </div>
+
+    <div *ngIf="errorMessage" class="pos-error-banner">{{ errorMessage }}</div>
+    <div *ngIf="successMessage" class="pos-success-banner">{{ successMessage }}</div>
+
+    <!-- Login #1: Manager / API JWT -->
+    <form *ngIf="step === 1" (ngSubmit)="onManagerLogin()" class="pos-card">
+      <label class="pos-label" for="apiUserName">API Username</label>
+      <ion-input
+        id="apiUserName"
+        name="apiUserName"
+        type="text"
+        placeholder="Enter API username"
+        [(ngModel)]="apiUserName"
+        [disabled]="isLoading"
+        class="pos-input-field"
+      ></ion-input>
+
+      <label class="pos-label" for="apiPassword">API Password</label>
+      <ion-input
+        id="apiPassword"
+        name="apiPassword"
+        type="password"
+        placeholder="Enter API password"
+        [(ngModel)]="apiPassword"
+        [disabled]="isLoading"
+        class="pos-input-field"
+      ></ion-input>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        color="primary"
+        [disabled]="isLoading"
+        class="ion-margin-top"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+        {{ isLoading ? 'Authenticating...' : 'Continue to Merchant Login' }}
+      </ion-button>
+    </form>
+
+    <!-- Login #2: Cashier / Merchant Login (P1) -->
+    <form *ngIf="step === 2" (ngSubmit)="onMerchantLogin()" class="pos-card">
+      <label class="pos-label" for="merchantId">Merchant ID</label>
+      <ion-input
+        id="merchantId"
+        name="merchantId"
+        type="text"
+        placeholder="Enter Merchant ID"
+        [(ngModel)]="merchantId"
+        [disabled]="isLoading"
+        class="pos-input-field"
+      ></ion-input>
+
+      <label class="pos-label" for="merchantPassword">Merchant Password</label>
+      <ion-input
+        id="merchantPassword"
+        name="merchantPassword"
+        type="password"
+        placeholder="Enter Merchant password"
+        [(ngModel)]="merchantPassword"
+        [disabled]="isLoading"
+        class="pos-input-field"
+      ></ion-input>
+
+      <ion-button
+        type="submit"
+        expand="block"
+        color="primary"
+        [disabled]="isLoading"
+        class="ion-margin-top"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent" slot="start"></ion-spinner>
+        {{ isLoading ? 'Signing in...' : 'Log in' }}
+      </ion-button>
+
+      <ion-button
+        type="button"
+        expand="block"
+        fill="clear"
+        color="medium"
+        [disabled]="isLoading"
+        (click)="backToManagerLogin()"
+        class="ion-margin-top"
+      >
+        Back to Manager API Login
+      </ion-button>
+    </form>
+  </div>
+</ion-content>
