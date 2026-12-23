@@ -61,6 +61,7 @@ export class TransactionsPage implements OnInit {
     forkJoin({
       sales: this.posApi.getMemberSpendRecords(phone).pipe(catchError(() => of([]))),
       points: this.posApi.getAssignPointRecords(phone).pipe(catchError(() => of([]))),
+      wallet: this.posApi.getWalletDetails(phone).pipe(catchError(() => of(null))),
     })
       .pipe(
         finalize(() => {
@@ -69,9 +70,16 @@ export class TransactionsPage implements OnInit {
         })
       )
       .subscribe({
-        next: ({ sales, points }) => {
+        next: ({ sales, points, wallet }) => {
+          const walletObj = Array.isArray(wallet) ? wallet[0] : wallet;
+          const bonus = Number(
+            walletObj?.PointBonus ??
+              (walletObj as Record<string, unknown> | null)?.['pointBonus']
+          );
+          const multiplier = Number.isFinite(bonus) && bonus > 0 ? bonus : 1;
+
           const saleItems = (Array.isArray(sales) ? sales : []).map((s, idx) =>
-            this.mapSale(s, idx)
+            this.mapSale(s, idx, multiplier)
           );
           const pointItems = (Array.isArray(points) ? points : []).map((p, idx) =>
             this.mapPoint(p, idx)
@@ -94,9 +102,13 @@ export class TransactionsPage implements OnInit {
     this.router.navigate(['/find-customer'], { replaceUrl: true });
   }
 
-  private mapSale(s: SpendRecord, idx: number): PosTransactionItem {
+  private mapSale(
+    s: SpendRecord,
+    idx: number,
+    multiplier: number
+  ): PosTransactionItem {
     const amount = Number(s.GrandAmount ?? s.Amount ?? 0);
-    const pts = Number(s.RewardPoint ?? Math.floor(amount));
+    const pts = Number(s.RewardPoint ?? Math.floor(amount * multiplier));
     return {
       id: `sale-${s.SpendId ?? s.Id ?? idx}`,
       type: 'sale',

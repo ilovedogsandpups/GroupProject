@@ -14,6 +14,17 @@
 
 <ion-content class="ion-padding">
   <div class="pos-container">
+    <ion-button
+      expand="block"
+      color="primary"
+      [disabled]="isSubmitting"
+      (click)="onScanVoucherQr()"
+      class="ion-margin-bottom"
+    >
+      <ion-icon name="qr-code-outline" slot="start"></ion-icon>
+      Scan Voucher / Reward QR
+    </ion-button>
+
     <div *ngIf="errorMessage" class="pos-error-banner">{{ errorMessage }}</div>
 
     <div *ngIf="isLoading" class="pos-empty-state">
@@ -57,7 +68,7 @@
             [disabled]="isSubmitting"
             (click)="onSelectVoucher(voucher)"
           >
-            Give
+            Redeem
           </ion-button>
         </div>
       </div>
