@@ -27,18 +27,6 @@ export class TransactionsPage implements OnInit, OnDestroy {
     return this.transactions.filter((t) => t.kind === this.filter);
   }
 
-  get totalEarned(): number {
-    return this.transactions
-      .filter((t) => t.points > 0)
-      .reduce((sum, t) => sum + t.points, 0);
-  }
-
-  get totalRedeemed(): number {
-    return this.transactions
-      .filter((t) => t.points < 0)
-      .reduce((sum, t) => sum + Math.abs(t.points), 0);
-  }
-
   ngOnInit(): void {
     this.loadHistory();
     this.updatesSub = this.loyaltyService.updates$.subscribe(() => {

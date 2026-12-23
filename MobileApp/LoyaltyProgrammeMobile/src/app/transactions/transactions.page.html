@@ -7,17 +7,6 @@
     <h1>History</h1>
     <p>Points earned, vouchers used &amp; rewards redeemed</p>
 
-    <div class="summary-strip">
-      <div class="summary-pill earn">
-        <span class="s-label">Points Earned</span>
-        <span class="s-val">+{{ totalEarned | number }} pts</span>
-      </div>
-      <div class="summary-pill redeem">
-        <span class="s-label">Points Redeemed</span>
-        <span class="s-val">-{{ totalRedeemed | number }} pts</span>
-      </div>
-    </div>
-
     <ion-segment
       [value]="filter"
       (ionChange)="filter = $any($event.detail.value)"

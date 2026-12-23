@@ -22,33 +22,6 @@
   }
 }
 
-.summary-strip {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 14px;
-
-  .summary-pill {
-    background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(8px);
-    border-radius: 14px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    .s-label {
-      font-size: 11px;
-      opacity: 0.85;
-    }
-
-    .s-val {
-      font-size: 16px;
-      font-weight: 700;
-    }
-  }
-}
-
 .history-segment {
   --background: rgba(255, 255, 255, 0.16);
   border-radius: 12px;
