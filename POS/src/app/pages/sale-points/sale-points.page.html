@@ -41,7 +41,9 @@
           class="pos-input-field"
         ></ion-input>
 
-        <label class="pos-label">Points (RM1 = 2 points, rounded down)</label>
+        <label class="pos-label">
+          Points (RM1 = {{ pointMultiplier }} {{ pointMultiplier === 1 ? 'point' : 'points' }}, rounded down)
+        </label>
         <div class="points-preview">{{ calculatedPoints }}</div>
       </ng-container>
 

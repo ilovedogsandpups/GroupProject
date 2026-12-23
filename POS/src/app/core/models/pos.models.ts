@@ -40,6 +40,22 @@ export interface MemberDetails extends Member {
   TotalStamp?: number;
 }
 
+export interface WalletDetails {
+  Id?: number;
+  WalletId?: string;
+  UserId?: string;
+  PhoneNumber?: string;
+  Balance?: number;
+  TotalTopupAmount?: number;
+  Point?: number | null;
+  CreateDate?: string;
+  ExpireDate?: string | null;
+  Status?: string;
+  PointBonus?: number;
+  Tier?: string;
+  TotalStamp?: number;
+}
+
 export interface SpendParam {
   ReferenceNumber: string;
   Amount: number;
@@ -71,6 +87,17 @@ export interface ScanRedeemParam {
   ReferenceNumber: string;
   StaffName: string;
   StaffPassword: string;
+}
+
+export interface VoucherQrPayload {
+  type: 'voucher' | 'reward';
+  Reward_Id: string;
+  PhoneNumber: string;
+  ReferenceNumber: string;
+  VoucherName?: string;
+  Name?: string;
+  phone?: string;
+  ts?: number;
 }
 
 export interface VoucherItem {

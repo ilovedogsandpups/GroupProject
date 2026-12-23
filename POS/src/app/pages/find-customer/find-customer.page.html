@@ -23,6 +23,18 @@
         Scan QR code
       </ion-button>
 
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="primary"
+        [disabled]="isLoading"
+        (click)="onScanVoucherQr()"
+        class="ion-margin-top"
+      >
+        <ion-icon name="ticket-outline" slot="start"></ion-icon>
+        Scan Voucher / Reward QR
+      </ion-button>
+
       <div class="divider-label">Or type the phone number</div>
 
       <form (ngSubmit)="onFindByPhone()" class="phone-row">
@@ -69,7 +81,7 @@
         </ion-button>
         <div class="secondary-actions">
           <ion-button expand="block" fill="outline" color="primary" (click)="openVouchers()">
-            Give Voucher
+            Redeem Voucher
           </ion-button>
           <ion-button expand="block" fill="outline" color="primary" (click)="openTransactions()">
             Transactions

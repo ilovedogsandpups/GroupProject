@@ -14,6 +14,7 @@ import {
   SpendParam,
   SpendRecord,
   VoucherItem,
+  WalletDetails,
 } from '../models/pos.models';
 
 @Injectable({
@@ -51,6 +52,14 @@ export class PosApiService {
     const body: PostPhoneNumberParam = { PhoneNumber: phoneNumber };
     return this.http.post<MemberDetails | null>(
       `${this.baseUrl}/api/MemberDetails/GetMemberDetails`,
+      body
+    );
+  }
+
+  getWalletDetails(phoneNumber: string): Observable<WalletDetails | WalletDetails[] | null> {
+    const body: PostPhoneNumberParam = { PhoneNumber: phoneNumber };
+    return this.http.post<WalletDetails | WalletDetails[] | null>(
+      `${this.baseUrl}/api/MemberWallet/MemberGetWalletDetails`,
       body
     );
   }

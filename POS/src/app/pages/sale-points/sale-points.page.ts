@@ -21,6 +21,7 @@ export class SalePointsPage implements OnInit {
   description = '';
   staffName = '';
   staffPassword = '';
+  pointMultiplier = 2;
   isLoading = false;
   errorMessage = '';
 
@@ -36,7 +37,27 @@ export class SalePointsPage implements OnInit {
     this.customer = this.posSession.customer;
     if (!this.customer?.PhoneNumber) {
       this.router.navigate(['/find-customer'], { replaceUrl: true });
+      return;
     }
+    this.loadWalletMultiplier(this.customer.PhoneNumber);
+  }
+
+  private loadWalletMultiplier(phone: string): void {
+    this.posApi.getWalletDetails(phone).subscribe({
+      next: (res) => {
+        const wallet = Array.isArray(res) ? res[0] : res;
+        const bonus = Number(
+          wallet?.PointBonus ?? (wallet as Record<string, unknown> | null)?.['pointBonus']
+        );
+        if (Number.isFinite(bonus) && bonus > 0) {
+          this.pointMultiplier = bonus;
+          this.cdr.detectChanges();
+        }
+      },
+      error: () => {
+        // Keep default multiplier if wallet API fails
+      },
+    });
   }
 
   get customerInitial(): string {
@@ -48,7 +69,7 @@ export class SalePointsPage implements OnInit {
     if (!Number.isFinite(val) || val <= 0) {
       return 0;
     }
-    return Math.floor(val) * 2;
+    return Math.floor(val * this.pointMultiplier);
   }
 
   onConfirm(): void {
@@ -89,7 +110,7 @@ export class SalePointsPage implements OnInit {
       return;
     }
 
-    const expectedPoints = Math.floor(billAmount) * 2;
+    const expectedPoints = Math.floor(billAmount * this.pointMultiplier);
     const refNumber = `POS-${Date.now()}`;
     let pointsBefore = this.customer?.Point ?? 0;
 
