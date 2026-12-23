@@ -212,11 +212,7 @@ public class LoyaltyApiClient
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
         using var response = await _http.PostAsync("/api/ManageRewards/EditVoucher", content, ct);
         var body = await response.Content.ReadAsStringAsync(ct);
-
-        Console.WriteLine($"[EDIT VOUCHER DEBUG] Sending: {json}");
-        Console.WriteLine($"[EDIT VOUCHER DEBUG] HTTP {(int)response.StatusCode}: {body}");
         
-
         if (!response.IsSuccessStatusCode)
         {
             return (false, $"Failed to update voucher (HTTP {(int)response.StatusCode}): {TrimError(body)}");
