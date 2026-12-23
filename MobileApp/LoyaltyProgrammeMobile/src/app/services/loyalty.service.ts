@@ -117,6 +117,45 @@ export class LoyaltyService {
   }
 
   /**
+   * Returns deduplicated phone variants (raw, 0..., +60...) because backend records
+   * may store either format depending on how the member registered or was scanned.
+   */
+  private getPhoneVariants(phone?: string): string[] {
+    const raw = (phone || this.getMemberPhone()).trim();
+    if (!raw) {
+      return [];
+    }
+    const variants = new Set<string>([raw]);
+    if (raw.startsWith('+60')) {
+      variants.add(`0${raw.slice(3)}`);
+    } else if (raw.startsWith('0') && raw.length >= 9) {
+      variants.add(`+60${raw.slice(1)}`);
+    }
+    return Array.from(variants);
+  }
+
+  private postForAllPhoneVariants(
+    endpoint: string,
+    phone?: string,
+    key: 'PhoneNumber' | 'Phone' = 'PhoneNumber'
+  ): Observable<Record<string, unknown>[]> {
+    const variants = this.getPhoneVariants(phone);
+    if (variants.length === 0) {
+      return of([]);
+    }
+    return forkJoin(
+      variants.map((variant) =>
+        this.api
+          .post<unknown>(endpoint, { [key]: variant })
+          .pipe(
+            map((res) => this.unwrapList(res)),
+            catchError(() => of([]))
+          )
+      )
+    ).pipe(map((lists) => lists.flat()));
+  }
+
+  /**
    * Fetches fresh member profile and point balance from POST /api/MemberDetails/GetMemberDetails.
    */
   getMemberDetails(phone?: string): Observable<MemberDetailsModel | null> {
@@ -240,52 +279,43 @@ export class LoyaltyService {
    * Fetches member voucher history & redemptions directly from the API:
    * - POST /api/MemberAccount/GetMemberVoucherHistories
    * - POST /api/History/GetRedeemVoucherRecordByPhoneNumber
+   * - POST /api/MerchantTransactionHistories/GetAllVoucherRecordsFilterByMember
    */
   getMemberVouchers(phone?: string): Observable<VoucherItem[]> {
-    const queryPhone = this.getApiPhoneQuery(phone);
-    if (!queryPhone) {
+    const variants = this.getPhoneVariants(phone);
+    if (variants.length === 0) {
       return of([]);
     }
     return forkJoin({
-      histories: this.api
-        .post<unknown>('/api/MemberAccount/GetMemberVoucherHistories', {
-          PhoneNumber: queryPhone,
-        })
-        .pipe(catchError(() => of([]))),
-      redeemed: this.api
-        .post<unknown>('/api/History/GetRedeemVoucherRecordByPhoneNumber', {
-          PhoneNumber: queryPhone,
-        })
-        .pipe(catchError(() => of([]))),
+      histories: this.postForAllPhoneVariants(
+        '/api/MemberAccount/GetMemberVoucherHistories',
+        phone
+      ),
+      redeemed: this.postForAllPhoneVariants(
+        '/api/History/GetRedeemVoucherRecordByPhoneNumber',
+        phone
+      ),
+      merchantRecords: this.postForAllPhoneVariants(
+        '/api/MerchantTransactionHistories/GetAllVoucherRecordsFilterByMember',
+        phone,
+        'Phone'
+      ),
     }).pipe(
-      map(({ histories, redeemed }) => {
+      map(({ histories, redeemed, merchantRecords }) => {
         const merged = new Map<string, VoucherItem>();
+        const allRaw = [...histories, ...redeemed, ...merchantRecords];
 
-        this.unwrapList(redeemed)
+        allRaw
           .filter((raw) => !this.isExplicitlyReward(raw))
           .forEach((raw, idx) => {
-            const item = this.normalizeCatalogItem(raw, idx, 'voucher', true) as VoucherItem;
-            item.isUsed = true;
-            item.status = raw['Status'] ? String(raw['Status']) : 'Used';
-            const key = this.getHistoryKey(item, raw, idx, 'v-redeem');
-            if (!merged.has(key)) {
-              merged.set(key, item);
-            }
-          });
-
-        this.unwrapList(histories)
-          .filter((raw) => !this.isExplicitlyReward(raw))
-          .forEach((raw, idx) => {
-            const item = this.normalizeCatalogItem(raw, idx, 'voucher') as VoucherItem;
-            const statusLower = item.status.toLowerCase();
-            if (
-              statusLower === 'used' ||
-              statusLower === 'redeemed' ||
-              statusLower === 'completed' ||
-              statusLower === 'claimed'
-            ) {
-              item.isUsed = true;
-            }
+            const rawStatus = raw['Status'] ? String(raw['Status']).trim().toLowerCase() : '';
+            const isExplicitlyActive = rawStatus === 'active' || rawStatus === 'available';
+            const item = this.normalizeCatalogItem(
+              raw,
+              idx,
+              'voucher',
+              !isExplicitlyActive
+            ) as VoucherItem;
             const key = this.getHistoryKey(item, raw, idx, 'v-hist');
             if (!merged.has(key)) {
               merged.set(key, item);
@@ -342,53 +372,44 @@ export class LoyaltyService {
    * Fetches member reward holdings & redemptions directly from the API:
    * - POST /api/MemberAccount/GetMemberReward
    * - POST /api/History/GetRedeemRewardRecordByPhoneNumber
+   * - POST /api/MerchantTransactionHistories/GetAllRewardsRecordsFilterByMember
    */
   getMemberRewards(phone?: string): Observable<RewardItem[]> {
-    const queryPhone = this.getApiPhoneQuery(phone);
-    if (!queryPhone) {
+    const variants = this.getPhoneVariants(phone);
+    if (variants.length === 0) {
       return of([]);
     }
     return forkJoin({
-      memberRewards: this.api
-        .post<unknown>('/api/MemberAccount/GetMemberReward', {
-          PhoneNumber: queryPhone,
-        })
-        .pipe(catchError(() => of([]))),
-      redeemed: this.api
-        .post<unknown>('/api/History/GetRedeemRewardRecordByPhoneNumber', {
-          PhoneNumber: queryPhone,
-        })
-        .pipe(catchError(() => of([]))),
+      memberRewards: this.postForAllPhoneVariants(
+        '/api/MemberAccount/GetMemberReward',
+        phone
+      ),
+      redeemed: this.postForAllPhoneVariants(
+        '/api/History/GetRedeemRewardRecordByPhoneNumber',
+        phone
+      ),
+      merchantRecords: this.postForAllPhoneVariants(
+        '/api/MerchantTransactionHistories/GetAllRewardsRecordsFilterByMember',
+        phone,
+        'Phone'
+      ),
     }).pipe(
-      map(({ memberRewards, redeemed }) => {
+      map(({ memberRewards, redeemed, merchantRecords }) => {
         const merged = new Map<string, RewardItem>();
+        const allRaw = [...memberRewards, ...redeemed, ...merchantRecords];
 
-        this.unwrapList(redeemed)
+        allRaw
           .filter((raw) => !this.isExplicitlyVoucher(raw))
           .forEach((raw, idx) => {
-            const item = this.normalizeCatalogItem(raw, idx, 'reward', true) as RewardItem;
-            item.isUsed = true;
-            item.status = raw['Status'] ? String(raw['Status']) : 'Redeemed';
-            const key = this.getHistoryKey(item, raw, idx, 'r-redeem');
-            if (!merged.has(key)) {
-              merged.set(key, item);
-            }
-          });
-
-        this.unwrapList(memberRewards)
-          .filter((raw) => !this.isExplicitlyVoucher(raw))
-          .forEach((raw, idx) => {
-            const item = this.normalizeCatalogItem(raw, idx, 'reward') as RewardItem;
-            const statusLower = item.status.toLowerCase();
-            if (
-              statusLower === 'used' ||
-              statusLower === 'redeemed' ||
-              statusLower === 'completed' ||
-              statusLower === 'claimed'
-            ) {
-              item.isUsed = true;
-            }
-            const key = this.getHistoryKey(item, raw, idx, 'r-mine');
+            const rawStatus = raw['Status'] ? String(raw['Status']).trim().toLowerCase() : '';
+            const isExplicitlyActive = rawStatus === 'active' || rawStatus === 'available';
+            const item = this.normalizeCatalogItem(
+              raw,
+              idx,
+              'reward',
+              !isExplicitlyActive
+            ) as RewardItem;
+            const key = this.getHistoryKey(item, raw, idx, 'r-hist');
             if (!merged.has(key)) {
               merged.set(key, item);
             }
@@ -478,56 +499,71 @@ export class LoyaltyService {
    * differentiated by kind ('earn' | 'voucher' | 'reward') and sorted newest first.
    */
   getPointTransactions(phone?: string): Observable<PointTransactionItem[]> {
-    const queryPhone = this.getApiPhoneQuery(phone);
-    if (!queryPhone) {
+    const variants = this.getPhoneVariants(phone);
+    if (variants.length === 0) {
       return of([]);
     }
-    const body = { PhoneNumber: queryPhone };
 
     return forkJoin({
-      all: this.api
-        .post<unknown>('/api/History/GetAllRecordByPhoneNumber', body)
-        .pipe(catchError(() => of([]))),
-      assign: this.api
-        .post<unknown>('/api/History/GetAssignPointRecordByPhoneNumber', body)
-        .pipe(catchError(() => of([]))),
-      redeemReward: this.api
-        .post<unknown>('/api/History/GetRedeemRewardRecordByPhoneNumber', body)
-        .pipe(catchError(() => of([]))),
-      redeemVoucher: this.api
-        .post<unknown>('/api/History/GetRedeemVoucherRecordByPhoneNumber', body)
-        .pipe(catchError(() => of([]))),
+      assign: this.postForAllPhoneVariants(
+        '/api/History/GetAssignPointRecordByPhoneNumber',
+        phone
+      ),
+      redeemRewardHistory: this.postForAllPhoneVariants(
+        '/api/History/GetRedeemRewardRecordByPhoneNumber',
+        phone
+      ),
+      redeemVoucherHistory: this.postForAllPhoneVariants(
+        '/api/History/GetRedeemVoucherRecordByPhoneNumber',
+        phone
+      ),
+      memberVouchers: this.postForAllPhoneVariants(
+        '/api/MemberAccount/GetMemberVoucherHistories',
+        phone
+      ),
+      memberRewards: this.postForAllPhoneVariants(
+        '/api/MemberAccount/GetMemberReward',
+        phone
+      ),
     }).pipe(
-      map(({ all, assign, redeemReward, redeemVoucher }) => {
-        const items: PointTransactionItem[] = [];
-        const seen = new Set<string>();
+      map(
+        ({
+          assign,
+          redeemRewardHistory,
+          redeemVoucherHistory,
+          memberVouchers,
+          memberRewards,
+        }) => {
+          const items: PointTransactionItem[] = [];
+          const seen = new Set<string>();
 
-        const pushUnique = (item: PointTransactionItem): void => {
-          const dedupeKey = `${item.kind}-${item.id}`;
-          if (!seen.has(dedupeKey)) {
-            seen.add(dedupeKey);
-            items.push(item);
-          }
-        };
+          const pushUnique = (item: PointTransactionItem): void => {
+            const dedupeKey = `${item.kind}-${item.id}`;
+            if (!seen.has(dedupeKey)) {
+              seen.add(dedupeKey);
+              items.push(item);
+            }
+          };
 
-        this.unwrapList(assign).forEach((raw, idx) => {
-          pushUnique(this.normalizeTransaction(raw, `assign-${idx}`, 'earn'));
-        });
-        this.unwrapList(redeemReward).forEach((raw, idx) => {
-          pushUnique(this.normalizeTransaction(raw, `reward-${idx}`, 'reward'));
-        });
-        this.unwrapList(redeemVoucher).forEach((raw, idx) => {
-          pushUnique(this.normalizeTransaction(raw, `voucher-${idx}`, 'voucher'));
-        });
-
-        if (items.length === 0) {
-          this.unwrapList(all).forEach((raw, idx) => {
-            pushUnique(this.normalizeTransaction(raw, `all-${idx}`));
+          assign.forEach((raw, idx) => {
+            pushUnique(this.normalizeTransaction(raw, `assign-${idx}`, 'earn'));
           });
-        }
 
-        return items.sort((a, b) => b.timestamp - a.timestamp);
-      })
+          [...memberRewards, ...redeemRewardHistory]
+            .filter((raw) => !this.isExplicitlyVoucher(raw))
+            .forEach((raw, idx) => {
+              pushUnique(this.normalizeTransaction(raw, `reward-${idx}`, 'reward'));
+            });
+
+          [...memberVouchers, ...redeemVoucherHistory]
+            .filter((raw) => !this.isExplicitlyReward(raw))
+            .forEach((raw, idx) => {
+              pushUnique(this.normalizeTransaction(raw, `voucher-${idx}`, 'voucher'));
+            });
+
+          return items.sort((a, b) => b.timestamp - a.timestamp);
+        }
+      )
     );
   }
 
@@ -587,10 +623,10 @@ export class LoyaltyService {
     prefix: string
   ): string {
     const uniqueRef =
-      item.referenceNumber ||
-      raw['Id'] ||
-      raw['RedeemDate'] ||
-      item.rewardId ||
+      raw['Id'] ??
+      item.referenceNumber ??
+      raw['RedeemDate'] ??
+      item.rewardId ??
       `${prefix}-${idx}`;
     return `${item.kind}-${String(uniqueRef).toLowerCase()}`;
   }
@@ -664,18 +700,24 @@ export class LoyaltyService {
         raw['title'] ??
         raw['Name'] ??
         raw['name'] ??
+        (defaultUsed ? raw['Description'] : undefined) ??
         defaultName
     );
     const shortTitle = raw['ShortTitle'] ? String(raw['ShortTitle']).trim() : undefined;
     const subTitle = raw['SubTitle'] ? String(raw['SubTitle']).trim() : undefined;
-    const defaultDesc = isVoucher
-      ? 'Present this voucher QR code at the counter to enjoy your discount.'
-      : 'Present this reward QR code at the counter to redeem your reward.';
+    const defaultDesc = defaultUsed
+      ? raw['Merchant_Id']
+        ? `${isVoucher ? 'Used' : 'Redeemed'} at merchant ${String(raw['Merchant_Id'])}`
+        : isVoucher
+          ? 'This voucher has been used.'
+          : 'This reward has been redeemed.'
+      : isVoucher
+        ? 'Present this voucher QR code at the counter to enjoy your discount.'
+        : 'Present this reward QR code at the counter to redeem your reward.';
     const rawDesc = String(
-      raw['Description'] ??
-        raw['description'] ??
-        raw['Msg'] ??
-        raw['Remark'] ??
+      (defaultUsed
+        ? raw['Msg'] ?? raw['Remark']
+        : raw['Description'] ?? raw['description'] ?? raw['Msg'] ?? raw['Remark']) ??
         defaultDesc
     );
     const description = this.stripHtml(rawDesc) || defaultDesc;

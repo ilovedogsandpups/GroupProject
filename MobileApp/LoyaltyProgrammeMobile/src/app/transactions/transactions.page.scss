@@ -52,16 +52,29 @@
 .history-segment {
   --background: rgba(255, 255, 255, 0.16);
   border-radius: 12px;
+  display: flex;
+  width: 100%;
 
   ion-segment-button {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
     --color: rgba(255, 255, 255, 0.85);
     --color-checked: #0f5c4d;
     --indicator-color: #ffffff;
-    --padding-start: 4px;
-    --padding-end: 4px;
-    font-size: 13px;
+    --padding-start: 2px;
+    --padding-end: 2px;
+    font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0;
     text-transform: none;
+
+    ion-label {
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 }
 

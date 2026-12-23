@@ -104,7 +104,12 @@
                   {{ item.kind === 'voucher' ? 'Voucher' : 'Reward' }}
                 </span>
                 @if (item.isUsed) {
-                  <strong class="used-text">{{ item.kind === 'voucher' ? 'Used' : 'Redeemed' }}</strong>
+                  <strong class="used-text">
+                    {{ item.kind === 'voucher' ? 'Used' : 'Redeemed' }}
+                    @if (item.createDate) {
+                      • {{ item.createDate }}
+                    }
+                  </strong>
                 } @else if (item.isExpired) {
                   <strong class="expired-text">Expired</strong>
                 } @else {
@@ -197,10 +202,19 @@
                   <span class="detail-val">{{ selectedItem.pointsRequired | number }} pts</span>
                 </div>
               }
-              <div class="detail-row">
-                <span class="detail-label">Expiry Date</span>
-                <span class="detail-val">{{ selectedItem.expiryDate }}</span>
-              </div>
+              @if (selectedItem.isUsed && selectedItem.createDate) {
+                <div class="detail-row">
+                  <span class="detail-label">
+                    {{ selectedItem.kind === 'voucher' ? 'Used Date' : 'Redeemed Date' }}
+                  </span>
+                  <span class="detail-val">{{ selectedItem.createDate }}</span>
+                </div>
+              } @else {
+                <div class="detail-row">
+                  <span class="detail-label">Expiry Date</span>
+                  <span class="detail-val">{{ selectedItem.expiryDate }}</span>
+                </div>
+              }
               @if (selectedItem.referenceNumber || selectedItem.rewardId) {
                 <div class="detail-row">
                   <span class="detail-label">
