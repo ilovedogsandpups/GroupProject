@@ -109,7 +109,9 @@ public class LoyaltyApiClient
 
     public async Task<List<RewardDto>> GetAllVouchersAsync(CancellationToken ct = default)
     {
+        
         using var response = await _http.GetAsync("/api/MemberVoucher/GetAllVoucher", ct);
+        
         var body = await response.Content.ReadAsStringAsync(ct);
 
         if (!response.IsSuccessStatusCode)
