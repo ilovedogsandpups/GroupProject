@@ -5,7 +5,7 @@
 
   <div class="page-header">
     <h1>History</h1>
-    <p>Points earned and redeemed</p>
+    <p>Points earned, vouchers used &amp; rewards redeemed</p>
 
     <div class="summary-strip">
       <div class="summary-pill earn">
@@ -29,8 +29,11 @@
       <ion-segment-button value="earn">
         <ion-label>Earned</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="redeem">
-        <ion-label>Redeemed</ion-label>
+      <ion-segment-button value="voucher">
+        <ion-label>Vouchers</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="reward">
+        <ion-label>Rewards</ion-label>
       </ion-segment-button>
     </ion-segment>
   </div>
@@ -45,20 +48,39 @@
       <div class="empty-card">
         <ion-icon name="receipt-outline"></ion-icon>
         <h3>No Transactions Found</h3>
-        <p>Your earned points and reward redemptions will appear here.</p>
+        <p>
+          @if (filter === 'voucher') {
+            Vouchers you redeem at the counter will appear here.
+          } @else if (filter === 'reward') {
+            Rewards you redeem with points will appear here.
+          } @else if (filter === 'earn') {
+            Points earned from purchases will appear here.
+          } @else {
+            Your earned points, voucher usage, and reward redemptions will appear here.
+          }
+        </p>
       </div>
     } @else {
       <div class="card-list">
-        @for (item of filteredTransactions; track item.id) {
+        @for (item of filteredTransactions; track item.kind + '-' + item.id) {
           <div class="history-card">
-            <div class="card-icon" [class.redeem]="item.type === 'redeem'">
-              <ion-icon
-                [name]="item.type === 'redeem' ? 'gift-outline' : 'restaurant-outline'"
-              ></ion-icon>
+            <div
+              class="card-icon"
+              [class.voucher]="item.kind === 'voucher'"
+              [class.reward]="item.kind === 'reward'"
+            >
+              <ion-icon [name]="getIcon(item)"></ion-icon>
             </div>
             <div class="card-info">
               <span class="card-title">{{ item.title }}</span>
               <span class="card-date">
+                <span
+                  class="kind-badge"
+                  [class.voucher]="item.kind === 'voucher'"
+                  [class.reward]="item.kind === 'reward'"
+                >
+                  {{ getKindLabel(item) }}
+                </span>
                 {{ item.date }}
                 @if (item.description) {
                   • {{ item.description }}
@@ -66,7 +88,11 @@
               </span>
             </div>
             <span class="card-pts" [class.redeem]="item.type === 'redeem'">
-              {{ item.points > 0 ? '+' + item.points : item.points }}
+              @if (item.points !== 0) {
+                {{ item.points > 0 ? '+' + item.points : item.points }} pts
+              } @else {
+                Used
+              }
             </span>
           </div>
         }

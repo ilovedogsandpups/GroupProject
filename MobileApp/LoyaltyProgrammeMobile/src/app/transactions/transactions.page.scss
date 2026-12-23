@@ -132,9 +132,14 @@
     justify-content: center;
     flex-shrink: 0;
 
-    &.redeem {
-      background: #fef2f2;
-      color: #dc2626;
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
     }
 
     ion-icon {
@@ -159,8 +164,31 @@
     }
 
     .card-date {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 12px;
       color: #9ca3af;
+    }
+
+    .kind-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #059669;
+
+      &.voucher {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+
+      &.reward {
+        background: #fff7ed;
+        color: #ea580c;
+      }
     }
   }
 

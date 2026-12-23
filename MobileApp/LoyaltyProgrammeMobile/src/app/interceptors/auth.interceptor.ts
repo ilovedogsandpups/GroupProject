@@ -1,12 +1,13 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-
-export const AUTH_TOKEN_KEY = 'auth_token';
+import { inject } from '@angular/core';
+import { SessionService } from '../services/session.service';
 
 /**
- * Attaches the JWT Bearer token from localStorage to outgoing API requests.
+ * Attaches the in-memory JWT Bearer token to outgoing API requests.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  const session = inject(SessionService);
+  const token = session.getToken();
   if (token) {
     const authReq = req.clone({
       setHeaders: {

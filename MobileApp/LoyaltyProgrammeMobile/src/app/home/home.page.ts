@@ -6,6 +6,7 @@ import {
   LoyaltyService,
   MemberDetailsModel,
   PointTransactionItem,
+  RewardItem,
   VoucherItem,
 } from '../services/loyalty.service';
 import { Unlock } from '../services/unlock';
@@ -24,12 +25,13 @@ export class HomePage implements OnInit, OnDestroy {
 
   member: MemberDetailsModel | null = null;
   vouchers: VoucherItem[] = [];
+  rewards: RewardItem[] = [];
   recentTransactions: PointTransactionItem[] = [];
   isLoading = true;
   private updatesSub?: Subscription;
 
   get memberName(): string {
-    return this.member?.Name?.trim() || 'Pang Yi Xiang';
+    return this.member?.Name?.trim() || 'Member';
   }
 
   get memberPoints(): number {
@@ -37,7 +39,15 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   get memberTier(): string {
-    return this.member?.Tier?.trim() || 'Gold Member';
+    const apiTier = this.member?.Tier?.trim();
+    if (apiTier) {
+      return apiTier;
+    }
+    const pts = this.memberPoints;
+    if (pts >= 5000) return 'Platinum';
+    if (pts >= 2000) return 'Gold';
+    if (pts >= 1000) return 'Medium';
+    return 'Beginner';
   }
 
   ngOnInit(): void {
@@ -60,13 +70,15 @@ export class HomePage implements OnInit, OnDestroy {
     const phone = this.loyaltyService.getMemberPhone();
     forkJoin({
       member: this.loyaltyService.getMemberDetails(phone),
-      vouchers: this.loyaltyService.getAllVouchers(),
+      vouchers: this.loyaltyService.getAllVouchers(phone),
+      rewards: this.loyaltyService.getAllRewards(),
       transactions: this.loyaltyService.getPointTransactions(phone),
     }).subscribe({
-      next: ({ member, vouchers, transactions }) => {
+      next: ({ member, vouchers, rewards, transactions }) => {
         this.member = member;
         this.vouchers = vouchers.filter((v) => !v.isExpired);
-        this.recentTransactions = transactions.slice(0, 3);
+        this.rewards = rewards.filter((r) => !r.isExpired);
+        this.recentTransactions = transactions.slice(0, 4);
         this.isLoading = false;
         this.cdr.detectChanges();
         done?.();
@@ -84,7 +96,11 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   openVouchers(): void {
-    this.router.navigateByUrl('/tabs/vouchers');
+    this.router.navigate(['/tabs/vouchers'], { queryParams: { tab: 'vouchers' } });
+  }
+
+  openRewards(): void {
+    this.router.navigate(['/tabs/vouchers'], { queryParams: { tab: 'rewards' } });
   }
 
   openHistory(): void {
@@ -93,5 +109,17 @@ export class HomePage implements OnInit, OnDestroy {
 
   openQrPage(): void {
     this.unlock.requestOpenQrSheet();
+  }
+
+  getActivityIcon(item: PointTransactionItem): string {
+    if (item.kind === 'voucher') return 'ticket-outline';
+    if (item.kind === 'reward') return 'gift-outline';
+    return 'restaurant-outline';
+  }
+
+  getActivityKindLabel(item: PointTransactionItem): string {
+    if (item.kind === 'voucher') return 'Voucher';
+    if (item.kind === 'reward') return 'Reward';
+    return 'Points';
   }
 }

@@ -3,6 +3,8 @@ import { RefresherCustomEvent } from '@ionic/angular/lazy';
 import { Subscription } from 'rxjs';
 import { LoyaltyService, PointTransactionItem } from '../services/loyalty.service';
 
+export type TransactionFilter = 'all' | 'earn' | 'voucher' | 'reward';
+
 @Component({
   selector: 'app-transactions',
   templateUrl: './transactions.page.html',
@@ -14,7 +16,7 @@ export class TransactionsPage implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   transactions: PointTransactionItem[] = [];
-  filter: 'all' | 'earn' | 'redeem' = 'all';
+  filter: TransactionFilter = 'all';
   isLoading = true;
   private updatesSub?: Subscription;
 
@@ -22,7 +24,7 @@ export class TransactionsPage implements OnInit, OnDestroy {
     if (this.filter === 'all') {
       return this.transactions;
     }
-    return this.transactions.filter((t) => t.type === this.filter);
+    return this.transactions.filter((t) => t.kind === this.filter);
   }
 
   get totalEarned(): number {
@@ -72,5 +74,17 @@ export class TransactionsPage implements OnInit, OnDestroy {
 
   handleRefresh(event: RefresherCustomEvent): void {
     this.loadHistory(() => event.target.complete());
+  }
+
+  getIcon(item: PointTransactionItem): string {
+    if (item.kind === 'voucher') return 'ticket-outline';
+    if (item.kind === 'reward') return 'gift-outline';
+    return 'restaurant-outline';
+  }
+
+  getKindLabel(item: PointTransactionItem): string {
+    if (item.kind === 'voucher') return 'Voucher';
+    if (item.kind === 'reward') return 'Reward';
+    return 'Points';
   }
 }

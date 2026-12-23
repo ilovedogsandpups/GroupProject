@@ -42,7 +42,7 @@
         <div class="quick-icon qr">
           <ion-icon name="qr-code-outline"></ion-icon>
         </div>
-        <span class="quick-title">My QR Code</span>
+        <span class="quick-title">My QR</span>
         <span class="quick-sub">Scan at counter</span>
       </button>
 
@@ -52,6 +52,14 @@
         </div>
         <span class="quick-title">Vouchers</span>
         <span class="quick-sub">{{ vouchers.length }} available</span>
+      </button>
+
+      <button type="button" class="quick-card" (click)="openRewards()">
+        <div class="quick-icon reward">
+          <ion-icon name="gift-outline"></ion-icon>
+        </div>
+        <span class="quick-title">Rewards</span>
+        <span class="quick-sub">{{ rewards.length }} available</span>
       </button>
     </div>
 
@@ -70,17 +78,35 @@
       <div class="activity-list">
         @for (item of recentTransactions; track item.id) {
           <div class="activity-card">
-            <div class="activity-icon" [class.redeem]="item.type === 'redeem'">
-              <ion-icon
-                [name]="item.type === 'redeem' ? 'gift-outline' : 'restaurant-outline'"
-              ></ion-icon>
+            <div
+              class="activity-icon"
+              [class.voucher]="item.kind === 'voucher'"
+              [class.reward]="item.kind === 'reward'"
+            >
+              <ion-icon [name]="getActivityIcon(item)"></ion-icon>
             </div>
             <div class="activity-info">
               <span class="activity-title">{{ item.title }}</span>
-              <span class="activity-date">{{ item.date }}</span>
+              <span class="activity-date">
+                <span
+                  class="kind-badge"
+                  [class.voucher]="item.kind === 'voucher'"
+                  [class.reward]="item.kind === 'reward'"
+                >
+                  {{ getActivityKindLabel(item) }}
+                </span>
+                {{ item.date }}
+              </span>
             </div>
-            <span class="activity-pts" [class.redeem]="item.type === 'redeem'">
-              {{ item.points > 0 ? '+' + item.points : item.points }} pts
+            <span
+              class="activity-pts"
+              [class.redeem]="item.type === 'redeem'"
+            >
+              @if (item.points !== 0) {
+                {{ item.points > 0 ? '+' + item.points : item.points }} pts
+              } @else {
+                Used
+              }
             </span>
           </div>
         }

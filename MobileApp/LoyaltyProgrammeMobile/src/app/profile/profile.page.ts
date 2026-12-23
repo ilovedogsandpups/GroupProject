@@ -29,19 +29,19 @@ export class ProfilePage implements OnInit, OnDestroy {
   private updatesSub?: Subscription;
 
   get displayName(): string {
-    return this.member?.Name?.trim() || 'Pang Yi Xiang';
+    return this.member?.Name?.trim() || 'Member';
   }
 
   get displayEmail(): string {
-    return this.member?.Email?.trim() || 'yixiang090122@gmail.com';
+    return this.member?.Email?.trim() || '-';
   }
 
   get displayPhone(): string {
-    return this.member?.PhoneNumber?.trim() || this.loyaltyService.getMemberPhone();
+    return this.member?.PhoneNumber?.trim() || this.loyaltyService.getMemberPhone() || '-';
   }
 
   get displayBirthday(): string {
-    return this.member?.BirthDate?.trim() || '22 JAN 2009';
+    return this.member?.BirthDate?.trim() || 'Not set';
   }
 
   get points(): number {
@@ -83,11 +83,11 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
   get referralCode(): string {
-    return (this.member?.ReferralCode?.trim() || '0A4H8').toUpperCase();
+    return this.member?.ReferralCode?.trim().toUpperCase() || '';
   }
 
   get referralChars(): string[] {
-    return this.referralCode.split('');
+    return this.referralCode ? this.referralCode.split('') : [];
   }
 
   get avatarUrl(): string | null {
@@ -162,7 +162,11 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
   openVouchers(): void {
-    this.router.navigateByUrl('/tabs/vouchers');
+    this.router.navigate(['/tabs/vouchers'], { queryParams: { tab: 'vouchers' } });
+  }
+
+  openRewards(): void {
+    this.router.navigate(['/tabs/vouchers'], { queryParams: { tab: 'rewards' } });
   }
 
   openHistory(): void {
