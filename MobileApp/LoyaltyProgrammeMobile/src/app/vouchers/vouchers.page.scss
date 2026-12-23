@@ -9,6 +9,14 @@
   border-bottom-right-radius: 28px;
   color: #ffffff;
 
+  .header-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
   h1 {
     margin: 0 0 4px;
     font-size: 24px;
@@ -16,22 +24,45 @@
   }
 
   p {
-    margin: 0 0 16px;
+    margin: 0;
     font-size: 13px;
     opacity: 0.85;
+  }
+
+  .points-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    ion-icon {
+      color: #fbbf24;
+      font-size: 14px;
+    }
   }
 }
 
 .voucher-segment {
   --background: rgba(255, 255, 255, 0.16);
   border-radius: 12px;
+  display: flex;
+  width: 100%;
 
   ion-segment-button {
+    flex: 1 1 0;
+    min-width: 0;
     --color: rgba(255, 255, 255, 0.85);
     --color-checked: #0f5c4d;
     --indicator-color: #ffffff;
-    --padding-start: 6px;
-    --padding-end: 6px;
+    --padding-start: 4px;
+    --padding-end: 4px;
     font-size: 13px;
     font-weight: 600;
     text-transform: none;
@@ -98,7 +129,7 @@
 
   ion-icon {
     font-size: 42px;
-    color: #a5b4fc;
+    color: #9ca3af;
     margin-bottom: 10px;
   }
 
@@ -139,12 +170,20 @@
     width: 44px;
     height: 44px;
     border-radius: 14px;
-    background: #e6f4f0;
-    color: #0f5c4d;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
+    }
 
     ion-icon {
       font-size: 22px;
@@ -156,7 +195,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
 
     .card-title {
       font-size: 15px;
@@ -168,15 +207,32 @@
     }
 
     .card-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 12px;
       color: #6b7280;
 
-      .expired-text {
-        color: #dc2626;
+      .type-pill {
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+
+        &.voucher {
+          background: #eff6ff;
+          color: #1d4ed8;
+        }
+
+        &.reward {
+          background: #fff7ed;
+          color: #ea580c;
+        }
       }
 
-      .pending-text {
-        color: #d97706;
+      .expired-text {
+        color: #dc2626;
       }
 
       .used-text {
@@ -200,9 +256,18 @@
       border-radius: 999px;
     }
 
-    .pending-pill {
-      background: #fef3c7;
-      color: #b45309;
+    .discount-pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .free-pill {
+      background: #ecfdf5;
+      color: #059669;
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
@@ -237,7 +302,7 @@ ion-modal.voucher-modal {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.4;
+    opacity: 0.25;
     pointer-events: none;
     z-index: 0;
   }
@@ -250,31 +315,69 @@ ion-modal.voucher-modal {
   .modal-badge {
     width: 56px;
     height: 56px;
-    margin: 0 auto 14px;
+    margin: 0 auto 10px;
     border-radius: 18px;
-    background: #e6f4f0;
-    color: #0f5c4d;
     display: flex;
     align-items: center;
     justify-content: center;
+
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
+    }
 
     ion-icon {
       font-size: 28px;
     }
   }
 
+  .modal-kind-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
+    }
+  }
+
   h2 {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     font-size: 20px;
     font-weight: 700;
     color: #111827;
   }
 
+  .modal-subtitle {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+
   .modal-desc {
-    margin: 0 0 20px;
+    margin: 0 0 18px;
     font-size: 14px;
     color: #6b7280;
     line-height: 1.5;
+  }
+
+  .inline-loader {
+    margin-bottom: 10px;
   }
 }
 
@@ -282,7 +385,7 @@ ion-modal.voucher-modal {
   background: #f9fafb;
   border-radius: 16px;
   padding: 14px 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -291,19 +394,27 @@ ion-modal.voucher-modal {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     font-size: 14px;
 
     .detail-label {
       color: #6b7280;
+      flex-shrink: 0;
     }
 
     .detail-val {
       font-weight: 600;
       color: #111827;
+      text-align: right;
+
+      &.discount {
+        color: #1d4ed8;
+      }
 
       &.code {
         font-family: monospace;
         color: #0f5c4d;
+        font-size: 12px;
       }
 
       &.status {
@@ -313,15 +424,34 @@ ion-modal.voucher-modal {
           color: #dc2626;
         }
 
-        &.pending {
-          color: #d97706;
-        }
-
         &.used {
           color: #4b5563;
         }
       }
     }
+  }
+}
+
+.tnc-box {
+  text-align: left;
+  background: #f9fafb;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+
+  .tnc-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #374151;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.45;
   }
 }
 
@@ -346,10 +476,18 @@ ion-modal.voucher-modal {
   .qr-tag {
     padding: 5px 12px;
     border-radius: 999px;
-    background: #e6f4f0;
-    color: #0f5c4d;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
+
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
+    }
   }
 
   .qr-timer-pill {

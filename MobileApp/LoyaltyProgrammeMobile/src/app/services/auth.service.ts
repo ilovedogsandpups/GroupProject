@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AUTH_TOKEN_KEY } from '../interceptors/auth.interceptor';
 import { ApiService } from './api.service';
+import { SessionService } from './session.service';
 
 export interface EmailLogin {
   Email: string;
@@ -29,12 +29,14 @@ interface JwtTokenResponse {
 
 /**
  * Handles JWT authentication and member login/registration against the Swagger API.
+ * Uses SessionService (in-memory only, no localStorage).
  */
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private readonly api = inject(ApiService);
+  private readonly session = inject(SessionService);
 
   private extractToken(res: unknown): string | null {
     if (typeof res === 'string' && res.trim().length > 0) {
@@ -51,7 +53,7 @@ export class AuthService {
   }
 
   /**
-   * Authenticates with UserName and Password query parameters and stores the returned JWT token.
+   * Authenticates with UserName and Password query parameters and stores the JWT token in memory.
    */
   login(userName: string, password: string): Observable<string> {
     return this.api
@@ -71,7 +73,7 @@ export class AuthService {
   }
 
   /**
-   * Ensures a valid API JWT Bearer token exists in localStorage before protected API calls.
+   * Ensures a valid API JWT Bearer token exists in memory before protected API calls.
    */
   ensureAppToken(): Observable<string> {
     const existing = this.getToken();
@@ -151,11 +153,11 @@ export class AuthService {
   }
 
   setToken(token: string): void {
-    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    this.session.setToken(token);
   }
 
   getToken(): string | null {
-    return localStorage.getItem(AUTH_TOKEN_KEY);
+    return this.session.getToken();
   }
 
   isAuthenticated(): boolean {
@@ -163,6 +165,6 @@ export class AuthService {
   }
 
   logout(): void {
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+    this.session.clearAll();
   }
 }

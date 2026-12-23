@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavController, RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
-import { Subscription, forkJoin } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoyaltyService, MemberDetailsModel } from '../services/loyalty.service';
 import { Unlock } from '../services/unlock';
@@ -22,26 +22,25 @@ export class ProfilePage implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   member: MemberDetailsModel | null = null;
-  tierExp = 0;
   miniQrDataUrl = '';
   isLoading = true;
   isLogoutModalOpen = false;
   private updatesSub?: Subscription;
 
   get displayName(): string {
-    return this.member?.Name?.trim() || 'Pang Yi Xiang';
+    return this.member?.Name?.trim() || 'Member';
   }
 
   get displayEmail(): string {
-    return this.member?.Email?.trim() || 'yixiang090122@gmail.com';
+    return this.member?.Email?.trim() || '-';
   }
 
   get displayPhone(): string {
-    return this.member?.PhoneNumber?.trim() || this.loyaltyService.getMemberPhone();
+    return this.member?.PhoneNumber?.trim() || this.loyaltyService.getMemberPhone() || '-';
   }
 
   get displayBirthday(): string {
-    return this.member?.BirthDate?.trim() || '22 JAN 2009';
+    return this.member?.BirthDate?.trim() || 'Not set';
   }
 
   get points(): number {
@@ -49,45 +48,15 @@ export class ProfilePage implements OnInit, OnDestroy {
   }
 
   get currentTier(): string {
-    const apiTier = this.member?.Tier?.trim();
-    const knownTiers = new Set(['beginner', 'medium', 'gold', 'platinum']);
-    if (apiTier && knownTiers.has(apiTier.toLowerCase())) {
-      return apiTier;
-    }
-    if (this.tierExp >= 5000) return 'Platinum';
-    if (this.tierExp >= 2000) return 'Gold';
-    if (this.tierExp >= 1000) return 'Medium';
-    return 'Beginner';
-  }
-
-  get nextTierTarget(): number {
-    if (this.tierExp >= 5000) return 5000;
-    if (this.tierExp >= 2000) return 5000;
-    if (this.tierExp >= 1000) return 2000;
-    return 1000;
-  }
-
-  get nextTierName(): string {
-    if (this.tierExp >= 5000) return 'Platinum';
-    if (this.tierExp >= 2000) return 'Platinum';
-    if (this.tierExp >= 1000) return 'Gold';
-    return 'Medium';
-  }
-
-  get pointsToNext(): number {
-    return Math.max(0, this.nextTierTarget - this.tierExp);
-  }
-
-  get tierProgressPercent(): number {
-    return Math.min(100, Math.round((this.tierExp / this.nextTierTarget) * 100));
+    return this.member?.Tier?.trim() || '';
   }
 
   get referralCode(): string {
-    return (this.member?.ReferralCode?.trim() || '0A4H8').toUpperCase();
+    return this.member?.ReferralCode?.trim().toUpperCase() || '';
   }
 
   get referralChars(): string[] {
-    return this.referralCode.split('');
+    return this.referralCode ? this.referralCode.split('') : [];
   }
 
   get avatarUrl(): string | null {
@@ -115,16 +84,23 @@ export class ProfilePage implements OnInit, OnDestroy {
 
   async loadProfile(done?: () => void): Promise<void> {
     const phone = this.loyaltyService.getMemberPhone();
-    this.miniQrDataUrl = await this.loyaltyService.generateQrDataUrl(phone);
-    this.cdr.detectChanges();
+    if (phone) {
+      this.miniQrDataUrl = await this.loyaltyService.generateQrDataUrl(phone);
+      this.cdr.detectChanges();
+    } else {
+      this.miniQrDataUrl = '';
+    }
 
-    forkJoin({
-      member: this.loyaltyService.getMemberDetails(phone),
-      exp: this.loyaltyService.getTierExp(phone),
-    }).subscribe({
-      next: ({ member, exp }) => {
+    if (!phone) {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+      done?.();
+      return;
+    }
+
+    this.loyaltyService.getMemberDetails(phone).subscribe({
+      next: (member) => {
         this.member = member;
-        this.tierExp = exp;
         this.isLoading = false;
         this.cdr.detectChanges();
         done?.();
@@ -153,16 +129,16 @@ export class ProfilePage implements OnInit, OnDestroy {
     this.router.navigateByUrl('/settings');
   }
 
-  openTierLevel(): void {
-    this.router.navigateByUrl('/tier-level');
-  }
-
   openNotifications(): void {
     this.router.navigateByUrl('/notifications');
   }
 
   openVouchers(): void {
-    this.router.navigateByUrl('/tabs/vouchers');
+    this.router.navigate(['/tabs/vouchers'], { queryParams: { tab: 'vouchers' } });
+  }
+
+  openRewards(): void {
+    this.router.navigate(['/tabs/vouchers'], { queryParams: { tab: 'rewards' } });
   }
 
   openHistory(): void {

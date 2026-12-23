@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, catchError, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { LoyaltyService } from '../services/loyalty.service';
 
@@ -71,7 +71,6 @@ export class LoginPage {
 
     request$.subscribe({
       next: (res) => {
-        this.isLoading = false;
         const data = res as {
           SuccessToken?: string;
           token?: string;
@@ -88,6 +87,7 @@ export class LoginPage {
           typeof data === 'object' &&
           (data.status === false || data.Status === false)
         ) {
+          this.isLoading = false;
           this.errorMessage =
             data.message ||
             data.Message ||
@@ -100,22 +100,45 @@ export class LoginPage {
         if (token) {
           this.authService.setToken(token);
         }
-        if (this.loginMethod === 'phone') {
-          this.loyaltyService.setMemberPhone(value);
-        } else if (data?.PhoneNumber || data?.phoneNumber) {
-          this.loyaltyService.setMemberPhone(data.PhoneNumber || data.phoneNumber || '');
-        } else if (this.loginMethod === 'email') {
-          this.loyaltyService.loadMemberByEmail(value).subscribe();
-        }
-        this.router.navigateByUrl('/tabs', { replaceUrl: true });
-        this.cdr.detectChanges();
+
+        const resolvedPhone =
+          this.loginMethod === 'phone'
+            ? value
+            : data?.PhoneNumber || data?.phoneNumber || '';
+
+        const loadProfile$ = resolvedPhone
+          ? of(resolvedPhone).pipe(
+              tap((phone) => this.loyaltyService.setMemberPhone(phone)),
+              switchMap((phone) => this.loyaltyService.getMemberDetails(phone)),
+              catchError(() => of(null))
+            )
+          : this.loyaltyService.loadMemberByEmail(value).pipe(
+              switchMap((member) => {
+                if (member?.PhoneNumber) {
+                  return this.loyaltyService.getMemberDetails(member.PhoneNumber);
+                }
+                return of(member);
+              }),
+              catchError(() => of(null))
+            );
+
+        loadProfile$.subscribe((profile) => {
+          this.isLoading = false;
+          if (!profile && !this.loyaltyService.getMemberPhone()) {
+            this.errorMessage = 'Could not load member profile from the server.';
+            this.cdr.detectChanges();
+            return;
+          }
+          this.router.navigateByUrl('/tabs', { replaceUrl: true });
+          this.cdr.detectChanges();
+        });
       },
       error: (err) => {
         this.isLoading = false;
         const body = err?.error;
         if (err?.status === 401) {
           this.errorMessage =
-            'API Unauthorized (401): No JWT Bearer token is stored on this device yet.';
+            'API Unauthorized (401): Unable to obtain a valid session token.';
         } else if (typeof body === 'string' && body.trim()) {
           this.errorMessage = body;
         } else {

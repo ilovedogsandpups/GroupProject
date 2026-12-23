@@ -22,46 +22,32 @@
   }
 }
 
-.summary-strip {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 14px;
-
-  .summary-pill {
-    background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(8px);
-    border-radius: 14px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    .s-label {
-      font-size: 11px;
-      opacity: 0.85;
-    }
-
-    .s-val {
-      font-size: 16px;
-      font-weight: 700;
-    }
-  }
-}
-
 .history-segment {
   --background: rgba(255, 255, 255, 0.16);
   border-radius: 12px;
+  display: flex;
+  width: 100%;
 
   ion-segment-button {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
     --color: rgba(255, 255, 255, 0.85);
     --color-checked: #0f5c4d;
     --indicator-color: #ffffff;
-    --padding-start: 4px;
-    --padding-end: 4px;
-    font-size: 13px;
+    --padding-start: 2px;
+    --padding-end: 2px;
+    font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0;
     text-transform: none;
+
+    ion-label {
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 }
 
@@ -132,9 +118,14 @@
     justify-content: center;
     flex-shrink: 0;
 
-    &.redeem {
-      background: #fef2f2;
-      color: #dc2626;
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
     }
 
     ion-icon {
@@ -159,8 +150,31 @@
     }
 
     .card-date {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 12px;
       color: #9ca3af;
+    }
+
+    .kind-badge {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #059669;
+
+      &.voucher {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+
+      &.reward {
+        background: #fff7ed;
+        color: #ea580c;
+      }
     }
   }
 

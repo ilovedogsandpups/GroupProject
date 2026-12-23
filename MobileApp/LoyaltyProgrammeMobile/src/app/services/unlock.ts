@@ -3,13 +3,13 @@ import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 import { Capacitor } from '@capacitor/core';
 import { ToastController } from '@ionic/angular/lazy';
 import { Subject } from 'rxjs';
-
-const BIOMETRIC_QR_KEY = 'biometric_qr_enabled';
+import { SessionService } from './session.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Unlock {
+  private readonly session = inject(SessionService);
   private readonly toastCtrl = inject(ToastController);
   private readonly qrSheetTrigger$ = new Subject<void>();
   readonly openQrSheet$ = this.qrSheetTrigger$.asObservable();
@@ -20,16 +20,15 @@ export class Unlock {
   }
 
   isBiometricEnabled(): boolean {
-    const raw = localStorage.getItem(BIOMETRIC_QR_KEY);
-    return raw === null ? true : raw === 'true';
+    return this.session.isBiometricEnabled();
   }
 
   setBiometricEnabled(enabled: boolean): void {
-    localStorage.setItem(BIOMETRIC_QR_KEY, String(enabled));
+    this.session.setBiometricEnabled(enabled);
   }
 
   /**
-   * Verifies user identity via device biometrics before revealing the member QR code.
+   * Verifies user identity via device biometrics before revealing a QR code.
    */
   async verifyForQr(): Promise<boolean> {
     if (!this.isBiometricEnabled()) {
@@ -50,7 +49,7 @@ export class Unlock {
       }
 
       await BiometricAuth.authenticate({
-        reason: 'Verify your identity to show your Member QR Code',
+        reason: 'Verify your identity to show your QR Code',
         cancelTitle: 'Cancel',
         allowDeviceCredential: true,
       });

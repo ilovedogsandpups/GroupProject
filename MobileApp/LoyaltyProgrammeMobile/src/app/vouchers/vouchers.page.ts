@@ -1,12 +1,19 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { RefresherCustomEvent, ToastController } from '@ionic/angular/lazy';
-import { forkJoin } from 'rxjs';
-import { LoyaltyService, VoucherItem } from '../services/loyalty.service';
+import { Subscription, Observable, forkJoin } from 'rxjs';
+import {
+  CatalogItem,
+  CatalogItemKind,
+  LoyaltyService,
+  RewardItem,
+  VoucherItem,
+} from '../services/loyalty.service';
 import { Unlock } from '../services/unlock';
 
-export type VoucherStatusFilter = 'active' | 'used' | 'expired';
+export type ItemStatusFilter = 'available' | 'redeemed' | 'expired';
 
-const VOUCHER_QR_SECONDS = 300; // 5 minutes
+const REDEMPTION_QR_SECONDS = 300; // 5 minutes
 
 @Component({
   selector: 'app-vouchers',
@@ -18,49 +25,80 @@ export class VouchersPage implements OnInit, OnDestroy {
   private readonly loyaltyService = inject(LoyaltyService);
   private readonly unlock = inject(Unlock);
   private readonly toastCtrl = inject(ToastController);
+  private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  // Vouchers (from MemberVoucher + MemberAccount voucher endpoints)
   allVouchers: VoucherItem[] = [];
   myVouchers: VoucherItem[] = [];
+
+  // Rewards (from MemberReward + MemberAccount reward endpoints)
+  allRewards: RewardItem[] = [];
+  myRewards: RewardItem[] = [];
+
   memberPoints = 0;
-  activeTab: 'all' | 'mine' = 'all';
-  statusFilter: VoucherStatusFilter = 'active';
-  selectedVoucher: VoucherItem | null = null;
+  activeSection: CatalogItemKind = 'voucher';
+  statusFilter: ItemStatusFilter = 'available';
+  selectedItem: CatalogItem | null = null;
+  isDetailLoading = false;
   isLoading = true;
 
-  // 5-minute single-use Voucher QR state
-  isVoucherQrOpen = false;
-  activeQrVoucher: VoucherItem | null = null;
-  voucherQrDataUrl = '';
-  qrCountdown = VOUCHER_QR_SECONDS;
+  // 5-minute single-use redemption QR state
+  isRedeemQrOpen = false;
+  activeQrItem: CatalogItem | null = null;
+  activeQrRef = '';
+  redeemQrDataUrl = '';
+  qrCountdown = REDEMPTION_QR_SECONDS;
   isQrExpired = false;
   private qrTimerId: ReturnType<typeof setInterval> | null = null;
   private pollTimerId: ReturnType<typeof setInterval> | null = null;
+  private querySub?: Subscription;
+  private updatesSub?: Subscription;
 
-  get baseVouchers(): VoucherItem[] {
-    return this.activeTab === 'mine' ? this.myVouchers : this.allVouchers;
+  get isVoucherSection(): boolean {
+    return this.activeSection === 'voucher';
   }
 
-  get activeCount(): number {
-    return this.baseVouchers.filter((v) => !v.isExpired && !v.isUsed).length;
+  get currentCatalog(): CatalogItem[] {
+    return this.isVoucherSection ? this.allVouchers : this.allRewards;
   }
 
-  get usedCount(): number {
-    return this.myVouchers.filter((v) => !!v.isUsed).length;
+  get currentHistory(): CatalogItem[] {
+    return this.isVoucherSection ? this.myVouchers : this.myRewards;
+  }
+
+  get availableItems(): CatalogItem[] {
+    return this.currentCatalog.filter((item) => !item.isExpired && !item.isUsed);
+  }
+
+  get redeemedItems(): CatalogItem[] {
+    return this.currentHistory.filter((item) => item.isUsed);
+  }
+
+  get expiredItems(): CatalogItem[] {
+    return this.currentCatalog.filter((item) => item.isExpired && !item.isUsed);
+  }
+
+  get availableCount(): number {
+    return this.availableItems.length;
+  }
+
+  get redeemedCount(): number {
+    return this.redeemedItems.length;
   }
 
   get expiredCount(): number {
-    return this.baseVouchers.filter((v) => v.isExpired && !v.isUsed).length;
+    return this.expiredItems.length;
   }
 
-  get displayedVouchers(): VoucherItem[] {
-    if (this.statusFilter === 'used') {
-      return this.baseVouchers.filter((v) => !!v.isUsed);
+  get displayedItems(): CatalogItem[] {
+    if (this.statusFilter === 'redeemed') {
+      return this.redeemedItems;
     }
     if (this.statusFilter === 'expired') {
-      return this.baseVouchers.filter((v) => v.isExpired && !v.isUsed);
+      return this.expiredItems;
     }
-    return this.baseVouchers.filter((v) => !v.isExpired && !v.isUsed);
+    return this.availableItems;
   }
 
   get formattedQrCountdown(): string {
@@ -70,38 +108,58 @@ export class VouchersPage implements OnInit, OnDestroy {
   }
 
   get qrProgressPercent(): number {
-    return (this.qrCountdown / VOUCHER_QR_SECONDS) * 100;
+    return (this.qrCountdown / REDEMPTION_QR_SECONDS) * 100;
   }
 
   ngOnInit(): void {
-    this.loadVouchers();
+    this.querySub = this.route.queryParams.subscribe((params) => {
+      const tab = String(params['tab'] || '').toLowerCase();
+      if (tab === 'rewards' || tab === 'reward') {
+        this.activeSection = 'reward';
+        this.statusFilter = 'available';
+      } else if (tab === 'vouchers' || tab === 'voucher') {
+        this.activeSection = 'voucher';
+        this.statusFilter = 'available';
+      }
+      this.cdr.detectChanges();
+    });
+
+    this.updatesSub = this.loyaltyService.updates$.subscribe(() => {
+      this.loadAllData();
+    });
+
+    this.loadAllData();
   }
 
   ionViewWillEnter(): void {
-    this.loadVouchers();
+    this.loadAllData();
   }
 
-  onTabChange(tab: 'all' | 'mine'): void {
-    this.activeTab = tab;
-    this.statusFilter = 'active';
+  onSectionChange(section: CatalogItemKind): void {
+    this.activeSection = section;
+    this.statusFilter = 'available';
     this.cdr.detectChanges();
   }
 
-  setStatusFilter(filter: VoucherStatusFilter): void {
+  setStatusFilter(filter: ItemStatusFilter): void {
     this.statusFilter = filter;
     this.cdr.detectChanges();
   }
 
-  loadVouchers(done?: () => void): void {
+  loadAllData(done?: () => void): void {
     const phone = this.loyaltyService.getMemberPhone();
     forkJoin({
-      all: this.loyaltyService.getAllVouchers(),
-      mine: this.loyaltyService.getMemberVouchers(phone),
+      allVouchers: this.loyaltyService.getAllVouchers(phone),
+      myVouchers: this.loyaltyService.getMemberVouchers(phone),
+      allRewards: this.loyaltyService.getAllRewards(),
+      myRewards: this.loyaltyService.getMemberRewards(phone),
       member: this.loyaltyService.getMemberDetails(phone),
     }).subscribe({
-      next: ({ all, mine, member }) => {
-        this.allVouchers = all;
-        this.myVouchers = mine;
+      next: ({ allVouchers, myVouchers, allRewards, myRewards, member }) => {
+        this.allVouchers = allVouchers;
+        this.myVouchers = myVouchers;
+        this.allRewards = allRewards;
+        this.myRewards = myRewards;
         this.memberPoints = member?.Point ?? 0;
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -116,86 +174,110 @@ export class VouchersPage implements OnInit, OnDestroy {
   }
 
   handleRefresh(event: RefresherCustomEvent): void {
-    this.loadVouchers(() => event.target.complete());
+    this.loadAllData(() => event.target.complete());
   }
 
-  openDetail(voucher: VoucherItem): void {
-    this.selectedVoucher = voucher;
+  openDetail(item: CatalogItem): void {
+    this.selectedItem = item;
+    this.isDetailLoading = false;
     this.cdr.detectChanges();
+
+    // Sync latest item details from the dedicated API endpoint if RewardId is available
+    const lookupId = item.rewardId;
+    if (!lookupId || item.isUsed) {
+      return;
+    }
+
+    this.isDetailLoading = true;
+    const phone = this.loyaltyService.getMemberPhone();
+    const detail$: Observable<CatalogItem | null> =
+      item.kind === 'voucher'
+        ? this.loyaltyService.getVoucherById(lookupId, phone)
+        : this.loyaltyService.getRewardById(lookupId);
+
+    detail$.subscribe({
+      next: (fresh) => {
+        this.isDetailLoading = false;
+        if (fresh && this.selectedItem?.id === item.id) {
+          this.selectedItem = {
+            ...item,
+            ...fresh,
+            kind: item.kind,
+            isUsed: item.isUsed,
+          };
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isDetailLoading = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   closeDetail(): void {
-    this.selectedVoucher = null;
+    this.selectedItem = null;
+    this.isDetailLoading = false;
     this.cdr.detectChanges();
   }
 
-  isAlreadyClaimed(voucher: VoucherItem): boolean {
-    return this.myVouchers.some(
-      (v) =>
-        v.id === voucher.id ||
-        (!!v.rewardId && v.rewardId === voucher.rewardId) ||
-        v.name.toLowerCase() === voucher.name.toLowerCase()
+  isAlreadyRedeemedInApi(item: CatalogItem): boolean {
+    const list = item.kind === 'voucher' ? this.myVouchers : this.myRewards;
+    return list.some(
+      (existing) =>
+        existing.isUsed &&
+        ((!!item.rewardId && existing.rewardId === item.rewardId) ||
+          existing.id === item.id ||
+          (!!item.referenceNumber && existing.referenceNumber === item.referenceNumber))
     );
   }
 
-  isAlreadyUsed(voucher: VoucherItem): boolean {
-    return this.myVouchers.some(
-      (v) =>
-        !!v.isUsed &&
-        (v.id === voucher.id ||
-          (!!v.rewardId && v.rewardId === voucher.rewardId) ||
-          v.name.toLowerCase() === voucher.name.toLowerCase())
-    );
-  }
-
-  async claimVoucher(voucher: VoucherItem): Promise<void> {
-    const required = voucher.pointsRequired ?? 0;
-    if (this.memberPoints < required) {
+  async redeemNow(item: CatalogItem): Promise<void> {
+    const required = item.pointsRequired ?? 0;
+    if (required > 0 && this.memberPoints < required) {
       await this.showToast(
-        `You need ${required} pts to claim this voucher (current: ${this.memberPoints} pts).`
+        `You need ${required} pts to redeem this ${item.kind} (current: ${this.memberPoints} pts).`
       );
       return;
     }
 
-    const phone = this.loyaltyService.getMemberPhone();
-    this.loyaltyService.claimVoucherLocally(voucher, phone);
-    this.loadVouchers();
-    this.closeDetail();
-    await this.showToast('Voucher has been added to My Vouchers list!');
-  }
-
-  async useVoucherNow(voucher: VoucherItem): Promise<void> {
     const verified = await this.unlock.verifyForQr();
     if (!verified) {
       return;
     }
 
     const phone = this.loyaltyService.getMemberPhone();
-    const expiresAt = Date.now() + VOUCHER_QR_SECONDS * 1000;
-    const pendingVoucher =
-      this.loyaltyService.markVoucherPending(voucher.id, expiresAt, phone) || voucher;
+    const { payload, referenceNumber } = this.loyaltyService.createRedemptionQrPayload(
+      item,
+      phone
+    );
 
     this.closeDetail();
-    this.activeQrVoucher = pendingVoucher;
+    this.activeQrItem = item;
+    this.activeQrRef = referenceNumber;
     this.isQrExpired = false;
-    this.qrCountdown = VOUCHER_QR_SECONDS;
-    const payload = this.loyaltyService.createVoucherQrPayload(pendingVoucher, phone);
-    this.voucherQrDataUrl = await this.loyaltyService.generateQrDataUrl(payload);
-    this.isVoucherQrOpen = true;
-    this.startQrTimers();
-    this.loadVouchers();
+    this.qrCountdown = REDEMPTION_QR_SECONDS;
+    this.redeemQrDataUrl = await this.loyaltyService.generateQrDataUrl(payload);
+    this.isRedeemQrOpen = true;
+    this.startQrTimers(item);
     this.cdr.detectChanges();
   }
 
-  closeVoucherQr(): void {
-    this.isVoucherQrOpen = false;
+  closeRedeemQr(): void {
+    this.isRedeemQrOpen = false;
     this.stopQrTimers();
-    this.loadVouchers();
+    this.loadAllData();
     this.cdr.detectChanges();
   }
 
-  private startQrTimers(): void {
+  private startQrTimers(item: CatalogItem): void {
     this.stopQrTimers();
+
+    const baselineCount =
+      item.kind === 'voucher'
+        ? this.myVouchers.filter((v) => v.isUsed).length
+        : this.myRewards.filter((r) => r.isUsed).length;
+
     this.qrTimerId = setInterval(() => {
       if (this.qrCountdown > 1) {
         this.qrCountdown -= 1;
@@ -207,19 +289,38 @@ export class VouchersPage implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     }, 1000);
 
-    // Poll API every 5 seconds to detect if POS has scanned and redeemed this voucher
+    // Poll the matching API endpoint every 5 seconds to detect POS redemption
     this.pollTimerId = setInterval(() => {
-      const targetId = this.activeQrVoucher?.id;
-      if (!targetId) {
-        return;
-      }
       const phone = this.loyaltyService.getMemberPhone();
-      this.loyaltyService.getMemberVouchers(phone).subscribe((mine) => {
-        this.myVouchers = mine;
-        const updated = mine.find((v) => v.id === targetId);
-        if (updated?.isUsed) {
-          this.closeVoucherQr();
-          this.showToast('Voucher scanned by POS and marked as Used!');
+      const history$ =
+        item.kind === 'voucher'
+          ? this.loyaltyService.getMemberVouchers(phone)
+          : this.loyaltyService.getMemberRewards(phone);
+
+      forkJoin({
+        history: history$,
+        member: this.loyaltyService.getMemberDetails(phone),
+      }).subscribe(({ history, member }) => {
+        if (item.kind === 'voucher') {
+          this.myVouchers = history as VoucherItem[];
+        } else {
+          this.myRewards = history as RewardItem[];
+        }
+        this.memberPoints = member?.Point ?? this.memberPoints;
+
+        const usedCount = history.filter((h) => h.isUsed).length;
+        const matchedRef = history.some(
+          (h) =>
+            h.isUsed &&
+            ((!!this.activeQrRef && h.referenceNumber === this.activeQrRef) ||
+              (!!item.rewardId && h.rewardId === item.rewardId))
+        );
+
+        if (usedCount > baselineCount || matchedRef) {
+          const label = item.kind === 'voucher' ? 'Voucher' : 'Reward';
+          this.loyaltyService.notifyStateChanged();
+          this.closeRedeemQr();
+          this.showToast(`${label} redeemed and synced with the server!`);
         }
       });
     }, 5000);
@@ -247,6 +348,8 @@ export class VouchersPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.querySub?.unsubscribe();
+    this.updatesSub?.unsubscribe();
     this.stopQrTimers();
   }
 }

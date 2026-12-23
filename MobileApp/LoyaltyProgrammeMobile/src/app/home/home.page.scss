@@ -112,8 +112,8 @@
 
 .quick-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
   margin-bottom: 24px;
 }
 
@@ -121,24 +121,25 @@
   border: none;
   background: #ffffff;
   border-radius: 18px;
-  padding: 16px;
-  text-align: left;
+  padding: 14px 10px;
+  text-align: center;
   box-shadow: 0 6px 20px rgba(17, 24, 39, 0.05);
   display: flex;
   flex-direction: column;
+  align-items: center;
   cursor: pointer;
 
   .quick-icon {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 
     ion-icon {
-      font-size: 22px;
+      font-size: 20px;
     }
 
     &.qr {
@@ -147,20 +148,25 @@
     }
 
     &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
       background: #fff7ed;
       color: #ea580c;
     }
   }
 
   .quick-title {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 700;
     color: #111827;
     margin-bottom: 2px;
   }
 
   .quick-sub {
-    font-size: 12px;
+    font-size: 11px;
     color: #6b7280;
   }
 }
@@ -236,9 +242,14 @@
     justify-content: center;
     flex-shrink: 0;
 
-    &.redeem {
-      background: #fef2f2;
-      color: #dc2626;
+    &.voucher {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    &.reward {
+      background: #fff7ed;
+      color: #ea580c;
     }
 
     ion-icon {
@@ -263,8 +274,30 @@
     }
 
     .activity-date {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 12px;
       color: #9ca3af;
+    }
+
+    .kind-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #059669;
+
+      &.voucher {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+
+      &.reward {
+        background: #fff7ed;
+        color: #ea580c;
+      }
     }
   }
 

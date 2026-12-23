@@ -1,22 +1,36 @@
 <ion-content [fullscreen]="true" class="vouchers-content">
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
-    <ion-refresher-content pullingText="Pull to refresh vouchers..."></ion-refresher-content>
+    <ion-refresher-content pullingText="Pull to refresh offers..."></ion-refresher-content>
   </ion-refresher>
 
   <div class="page-header">
-    <h1>Vouchers</h1>
-    <p>Tap any voucher to view details</p>
+    <div class="header-top-row">
+      <div>
+        <h1>{{ isVoucherSection ? 'Vouchers' : 'Rewards' }}</h1>
+        <p>
+          {{
+            isVoucherSection
+              ? 'Discounts &amp; promo vouchers from our store'
+              : 'Exchange your points for exclusive rewards'
+          }}
+        </p>
+      </div>
+      <div class="points-chip">
+        <ion-icon name="star"></ion-icon>
+        <span>{{ memberPoints | number }} pts</span>
+      </div>
+    </div>
 
     <ion-segment
-      [value]="activeTab"
-      (ionChange)="onTabChange($any($event.detail.value))"
+      [value]="activeSection"
+      (ionChange)="onSectionChange($any($event.detail.value))"
       class="voucher-segment"
     >
-      <ion-segment-button value="all">
-        <ion-label>All ({{ allVouchers.length }})</ion-label>
+      <ion-segment-button value="voucher">
+        <ion-label>Vouchers ({{ allVouchers.length }})</ion-label>
       </ion-segment-button>
-      <ion-segment-button value="mine">
-        <ion-label>My Vouchers ({{ myVouchers.length }})</ion-label>
+      <ion-segment-button value="reward">
+        <ion-label>Rewards ({{ allRewards.length }})</ion-label>
       </ion-segment-button>
     </ion-segment>
   </div>
@@ -26,21 +40,19 @@
       <button
         type="button"
         class="filter-chip"
-        [class.active]="statusFilter === 'active'"
-        (click)="setStatusFilter('active')"
+        [class.active]="statusFilter === 'available'"
+        (click)="setStatusFilter('available')"
       >
-        Active ({{ activeCount }})
+        Available ({{ availableCount }})
       </button>
-      @if (activeTab === 'mine') {
-        <button
-          type="button"
-          class="filter-chip used-chip"
-          [class.active]="statusFilter === 'used'"
-          (click)="setStatusFilter('used')"
-        >
-          Used ({{ usedCount }})
-        </button>
-      }
+      <button
+        type="button"
+        class="filter-chip used-chip"
+        [class.active]="statusFilter === 'redeemed'"
+        (click)="setStatusFilter('redeemed')"
+      >
+        {{ isVoucherSection ? 'Used' : 'Redeemed' }} ({{ redeemedCount }})
+      </button>
       <button
         type="button"
         class="filter-chip expired-chip"
@@ -54,52 +66,64 @@
     @if (isLoading) {
       <div class="loading-box">
         <ion-spinner name="crescent"></ion-spinner>
-        <span>Loading vouchers...</span>
+        <span>Loading {{ isVoucherSection ? 'vouchers' : 'rewards' }}...</span>
       </div>
-    } @else if (displayedVouchers.length === 0) {
+    } @else if (displayedItems.length === 0) {
       <div class="empty-card">
-        <ion-icon name="ticket-outline"></ion-icon>
-        @if (activeTab === 'mine' && myVouchers.length === 0) {
-          <h3>No Vouchers in Your Account</h3>
-          <p>You haven't claimed any vouchers yet. Earn points and claim vouchers from the All tab!</p>
-        } @else if (statusFilter === 'used') {
-          <h3>No Used Vouchers</h3>
-          <p>Vouchers you redeem at the counter will appear here.</p>
-        } @else if (statusFilter === 'active') {
-          <h3>No Active Vouchers</h3>
-          <p>There are no active vouchers available right now.</p>
+        <ion-icon [name]="isVoucherSection ? 'ticket-outline' : 'gift-outline'"></ion-icon>
+        @if (statusFilter === 'redeemed') {
+          <h3>No {{ isVoucherSection ? 'Used Vouchers' : 'Redeemed Rewards' }}</h3>
+          <p>
+            {{
+              isVoucherSection
+                ? 'Vouchers scanned at the counter will appear here.'
+                : 'Rewards redeemed with points will appear here.'
+            }}
+          </p>
+        } @else if (statusFilter === 'expired') {
+          <h3>No Expired {{ isVoucherSection ? 'Vouchers' : 'Rewards' }}</h3>
+          <p>There are no expired {{ isVoucherSection ? 'vouchers' : 'rewards' }} right now.</p>
         } @else {
-          <h3>No Expired Vouchers</h3>
-          <p>You have no expired vouchers.</p>
+          <h3>No Available {{ isVoucherSection ? 'Vouchers' : 'Rewards' }}</h3>
+          <p>Check back soon for new {{ isVoucherSection ? 'vouchers' : 'rewards' }}!</p>
         }
       </div>
     } @else {
       <div class="card-list">
-        @for (voucher of displayedVouchers; track voucher.id) {
-          <button type="button" class="list-card" (click)="openDetail(voucher)">
-            <div class="card-icon">
-              <ion-icon name="ticket-outline"></ion-icon>
+        @for (item of displayedItems; track item.kind + '-' + item.id + '-' + $index) {
+          <button type="button" class="list-card" (click)="openDetail(item)">
+            <div class="card-icon" [class.voucher]="item.kind === 'voucher'" [class.reward]="item.kind === 'reward'">
+              <ion-icon [name]="item.kind === 'voucher' ? 'ticket-outline' : 'gift-outline'"></ion-icon>
             </div>
             <div class="card-info">
-              <span class="card-title">{{ voucher.name }}</span>
+              <div class="card-title-row">
+                <span class="card-title">{{ item.name }}</span>
+              </div>
               <span class="card-sub">
-                Expires: {{ voucher.expiryDate }}
-                @if (voucher.isUsed) {
-                  • <strong class="used-text">Used</strong>
-                } @else if (voucher.isPending) {
-                  • <strong class="pending-text">Pending</strong>
-                } @else if (voucher.isExpired) {
-                  • <strong class="expired-text">Expired</strong>
+                <span class="type-pill" [class.voucher]="item.kind === 'voucher'" [class.reward]="item.kind === 'reward'">
+                  {{ item.kind === 'voucher' ? 'Voucher' : 'Reward' }}
+                </span>
+                @if (item.isUsed) {
+                  <strong class="used-text">
+                    {{ item.kind === 'voucher' ? 'Used' : 'Redeemed' }}
+                    @if (item.createDate) {
+                      • {{ item.createDate }}
+                    }
+                  </strong>
+                } @else if (item.isExpired) {
+                  <strong class="expired-text">Expired</strong>
+                } @else {
+                  Expires: {{ item.expiryDate }}
                 }
               </span>
             </div>
             <div class="card-right">
-              @if (voucher.isPending && !voucher.isUsed) {
-                <span class="pending-pill">Pending</span>
-              } @else if (voucher.pointsRequired) {
-                <span class="pts-pill">{{ voucher.pointsRequired }} pts</span>
-              } @else if (voucher.discountText) {
-                <span class="pts-pill">{{ voucher.discountText }}</span>
+              @if (item.kind === 'voucher' && item.discountText) {
+                <span class="discount-pill">{{ item.discountText }}</span>
+              } @else if (item.pointsRequired) {
+                <span class="pts-pill">{{ item.pointsRequired }} pts</span>
+              } @else if (item.kind === 'voucher') {
+                <span class="free-pill">Free</span>
               }
               <ion-icon name="chevron-forward-outline" class="chevron"></ion-icon>
             </div>
@@ -109,9 +133,9 @@
     }
   </div>
 
-  <!-- Voucher Detail Popup -->
+  <!-- Voucher / Reward Detail Popup -->
   <ion-modal
-    [isOpen]="!!selectedVoucher"
+    [isOpen]="!!selectedItem"
     (didDismiss)="closeDetail()"
     [initialBreakpoint]="1"
     [breakpoints]="[0, 1]"
@@ -119,36 +143,85 @@
     class="voucher-modal"
   >
     <ng-template>
-      @if (selectedVoucher) {
-        <div class="modal-body" [class.has-bg]="!!selectedVoucher.imageUrl">
-          @if (selectedVoucher.imageUrl) {
-            <img [src]="selectedVoucher.imageUrl" alt="" class="modal-bg-img" />
+      @if (selectedItem) {
+        <div class="modal-body" [class.has-bg]="!!selectedItem.imageUrl">
+          @if (selectedItem.imageUrl) {
+            <img [src]="selectedItem.imageUrl" alt="" class="modal-bg-img" />
           }
           <div class="modal-foreground">
-            @if (!selectedVoucher.imageUrl) {
-              <div class="modal-badge">
-                <ion-icon name="ticket"></ion-icon>
+            @if (!selectedItem.imageUrl) {
+              <div
+                class="modal-badge"
+                [class.voucher]="selectedItem.kind === 'voucher'"
+                [class.reward]="selectedItem.kind === 'reward'"
+              >
+                <ion-icon [name]="selectedItem.kind === 'voucher' ? 'ticket' : 'gift'"></ion-icon>
               </div>
             }
-            <h2>{{ selectedVoucher.name }}</h2>
-            <p class="modal-desc">{{ selectedVoucher.description }}</p>
+
+            <span
+              class="modal-kind-tag"
+              [class.voucher]="selectedItem.kind === 'voucher'"
+              [class.reward]="selectedItem.kind === 'reward'"
+            >
+              {{ selectedItem.kind === 'voucher' ? 'Voucher' : 'Reward' }}
+            </span>
+
+            <h2>{{ selectedItem.name }}</h2>
+            @if (selectedItem.subTitle) {
+              <p class="modal-subtitle">{{ selectedItem.subTitle }}</p>
+            }
+            <p class="modal-desc">{{ selectedItem.description }}</p>
+
+            @if (isDetailLoading) {
+              <div class="inline-loader">
+                <ion-spinner name="dots"></ion-spinner>
+              </div>
+            }
 
             <div class="detail-grid">
               <div class="detail-row">
-                <span class="detail-label">Expiry Date</span>
-                <span class="detail-val">{{ selectedVoucher.expiryDate }}</span>
+                <span class="detail-label">Type</span>
+                <span class="detail-val">{{ selectedItem.apiType || (selectedItem.kind === 'voucher' ? 'Voucher' : 'Reward') }}</span>
               </div>
-              @if (selectedVoucher.pointsRequired) {
+              @if (selectedItem.category) {
                 <div class="detail-row">
-                  <span class="detail-label">Points Required</span>
-                  <span class="detail-val">{{ selectedVoucher.pointsRequired }} pts</span>
+                  <span class="detail-label">Category</span>
+                  <span class="detail-val">{{ selectedItem.category }}</span>
                 </div>
               }
-              @if (selectedVoucher.referenceNumber || selectedVoucher.code) {
+              @if (selectedItem.kind === 'voucher' && selectedItem.discountText) {
                 <div class="detail-row">
-                  <span class="detail-label">Voucher Code</span>
+                  <span class="detail-label">Discount</span>
+                  <span class="detail-val discount">{{ selectedItem.discountText }}</span>
+                </div>
+              }
+              @if (selectedItem.pointsRequired) {
+                <div class="detail-row">
+                  <span class="detail-label">Points Required</span>
+                  <span class="detail-val">{{ selectedItem.pointsRequired | number }} pts</span>
+                </div>
+              }
+              @if (selectedItem.isUsed && selectedItem.createDate) {
+                <div class="detail-row">
+                  <span class="detail-label">
+                    {{ selectedItem.kind === 'voucher' ? 'Used Date' : 'Redeemed Date' }}
+                  </span>
+                  <span class="detail-val">{{ selectedItem.createDate }}</span>
+                </div>
+              } @else {
+                <div class="detail-row">
+                  <span class="detail-label">Expiry Date</span>
+                  <span class="detail-val">{{ selectedItem.expiryDate }}</span>
+                </div>
+              }
+              @if (selectedItem.referenceNumber || selectedItem.rewardId) {
+                <div class="detail-row">
+                  <span class="detail-label">
+                    {{ selectedItem.kind === 'voucher' ? 'Voucher ID' : 'Reward ID' }}
+                  </span>
                   <span class="detail-val code">
-                    {{ selectedVoucher.referenceNumber || selectedVoucher.code }}
+                    {{ selectedItem.referenceNumber || selectedItem.rewardId }}
                   </span>
                 </div>
               }
@@ -156,58 +229,52 @@
                 <span class="detail-label">Status</span>
                 <span
                   class="detail-val status"
-                  [class.expired]="selectedVoucher.isExpired"
-                  [class.pending]="selectedVoucher.isPending && !selectedVoucher.isUsed"
-                  [class.used]="selectedVoucher.isUsed"
+                  [class.expired]="selectedItem.isExpired"
+                  [class.used]="selectedItem.isUsed"
                 >
-                  {{
-                    selectedVoucher.isUsed
-                      ? 'Used'
-                      : selectedVoucher.isPending
-                        ? 'Pending'
-                        : selectedVoucher.status || 'Active'
-                  }}
+                  {{ selectedItem.status }}
                 </span>
               </div>
             </div>
 
-            @if (activeTab === 'all' && !selectedVoucher.isExpired) {
-              @if (isAlreadyUsed(selectedVoucher)) {
-                <ion-button expand="block" class="close-btn" disabled>
-                  Already Used
-                </ion-button>
-              } @else if (isAlreadyClaimed(selectedVoucher)) {
-                <ion-button expand="block" class="close-btn" disabled>
-                  Already Added to My Vouchers
-                </ion-button>
-              } @else {
-                <ion-button
-                  expand="block"
-                  class="close-btn"
-                  (click)="claimVoucher(selectedVoucher)"
-                >
-                  {{
-                    selectedVoucher.pointsRequired
-                      ? 'Claim with ' + selectedVoucher.pointsRequired + ' pts'
-                      : 'Claim Free Voucher (0 pts)'
-                  }}
-                </ion-button>
-              }
-            } @else if (activeTab === 'mine' && !selectedVoucher.isUsed && !selectedVoucher.isExpired) {
-              <ion-button
-                expand="block"
-                class="close-btn"
-                (click)="useVoucherNow(selectedVoucher)"
-              >
-                Use Now
-              </ion-button>
-            } @else if (selectedVoucher.isUsed) {
+            @if (selectedItem.tnc) {
+              <div class="tnc-box">
+                <span class="tnc-title">Terms &amp; Conditions</span>
+                <p>{{ selectedItem.tnc }}</p>
+              </div>
+            }
+
+            @if (selectedItem.isUsed) {
               <ion-button expand="block" class="close-btn" (click)="closeDetail()">
                 OK
               </ion-button>
-            } @else {
+            } @else if (selectedItem.isExpired) {
               <ion-button expand="block" class="close-btn" (click)="closeDetail()">
                 Close
+              </ion-button>
+            } @else if (isAlreadyRedeemedInApi(selectedItem)) {
+              <ion-button expand="block" class="close-btn" disabled>
+                Already {{ selectedItem.kind === 'voucher' ? 'Used' : 'Redeemed' }}
+              </ion-button>
+            } @else {
+              <ion-button
+                expand="block"
+                class="close-btn"
+                (click)="redeemNow(selectedItem)"
+              >
+                @if (selectedItem.kind === 'voucher') {
+                  {{
+                    selectedItem.pointsRequired
+                      ? 'Use Voucher (' + selectedItem.pointsRequired + ' pts)'
+                      : 'Use Voucher Now'
+                  }}
+                } @else {
+                  {{
+                    selectedItem.pointsRequired
+                      ? 'Redeem Reward (' + selectedItem.pointsRequired + ' pts)'
+                      : 'Redeem Reward Now'
+                  }}
+                }
               </ion-button>
             }
           </div>
@@ -216,10 +283,10 @@
     </ng-template>
   </ion-modal>
 
-  <!-- One-Time 5-Minute Voucher QR Code Popup -->
+  <!-- One-Time 5-Minute Voucher / Reward Redemption QR Code Popup -->
   <ion-modal
-    [isOpen]="isVoucherQrOpen"
-    (didDismiss)="closeVoucherQr()"
+    [isOpen]="isRedeemQrOpen"
+    (didDismiss)="closeRedeemQr()"
     [initialBreakpoint]="1"
     [breakpoints]="[0, 1]"
     [backdropBreakpoint]="0"
@@ -229,22 +296,34 @@
     <ng-template>
       <div class="qr-sheet-body">
         <div class="qr-sheet-top">
-          <span class="qr-tag">One-Time Voucher QR</span>
+          <span
+            class="qr-tag"
+            [class.voucher]="activeQrItem?.kind === 'voucher'"
+            [class.reward]="activeQrItem?.kind === 'reward'"
+          >
+            {{
+              activeQrItem?.kind === 'voucher'
+                ? 'Voucher Redemption QR'
+                : 'Reward Redemption QR'
+            }}
+          </span>
           <span class="qr-timer-pill" [class.expired]="isQrExpired">
             <ion-icon name="time-outline"></ion-icon>
             {{ isQrExpired ? 'Expired' : formattedQrCountdown }}
           </span>
         </div>
 
-        <h3 class="qr-voucher-title">{{ activeQrVoucher?.name }}</h3>
-        <p class="qr-voucher-sub">Show this QR code to the cashier to redeem</p>
+        <h3 class="qr-voucher-title">{{ activeQrItem?.name }}</h3>
+        <p class="qr-voucher-sub">
+          Show this {{ activeQrItem?.kind === 'voucher' ? 'voucher' : 'reward' }} QR code to the cashier at the counter
+        </p>
 
         <div class="qr-box-card">
           <div class="qr-img-wrap">
-            @if (voucherQrDataUrl) {
+            @if (redeemQrDataUrl) {
               <img
-                [src]="voucherQrDataUrl"
-                alt="Voucher QR Code"
+                [src]="redeemQrDataUrl"
+                alt="Redemption QR Code"
                 [class.blurred]="isQrExpired"
               />
             } @else {
@@ -257,9 +336,7 @@
               </div>
             }
           </div>
-          <span class="qr-ref-code">
-            {{ activeQrVoucher?.referenceNumber || activeQrVoucher?.code }}
-          </span>
+          <span class="qr-ref-code">{{ activeQrRef }}</span>
         </div>
 
         <div class="qr-progress-bar">
@@ -267,13 +344,13 @@
         </div>
         <p class="qr-note">
           @if (isQrExpired) {
-            The 5-minute window expired. Your voucher remains Pending in My Vouchers.
+            The 5-minute window expired. Re-open to generate a fresh QR code.
           } @else {
-            Valid for <strong>5 minutes</strong> ({{ formattedQrCountdown }} remaining)
+            Valid for <strong>5 minutes</strong> ({{ formattedQrCountdown }} remaining) — status syncs automatically once scanned
           }
         </p>
 
-        <ion-button expand="block" class="close-btn" (click)="closeVoucherQr()">
+        <ion-button expand="block" class="close-btn" (click)="closeRedeemQr()">
           Close
         </ion-button>
       </div>
