@@ -1,0 +1,69 @@
+@model UserWeb.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<section class="profile-layout">
+    <div class="panel profile-card">
+        <div class="profile-banner">
+            <div class="profile-banner__copy">
+                <h1>Your profile</h1>
+                <p>Update your name, email, and birthday. Your phone number is tied to your loyalty QR code.</p>
+            </div>
+            <div class="profile-stat">
+                <span class="profile-stat__label">Balance</span>
+                <strong class="tabular">@Model.Points.ToString("N0") pts</strong>
+                @if (!string.IsNullOrWhiteSpace(Model.Tier))
+                {
+                    <span class="tier-chip">@Model.Tier</span>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ApiError))
+        {
+            <div class="alert alert-danger" role="alert">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>@Model.ApiError</span>
+            </div>
+        }
+
+        <form method="post" asp-action="Profile" class="profile-form js-submit-lock">
+            @Html.AntiForgeryToken()
+
+            <div class="form-grid">
+                <div class="field field-full">
+                    <label for="profileName">Full name</label>
+                    <input type="text" id="profileName" name="UserName" value="@Model.UserName" required maxlength="120" />
+                </div>
+
+                <div class="field">
+                    <label for="profileEmail">Email address</label>
+                    <input type="email" id="profileEmail" name="Email" value="@Model.Email" required />
+                </div>
+
+                <div class="field">
+                    <label for="profileBirthday">Birthday</label>
+                    <input type="date" id="profileBirthday" name="Birthday" value="@Model.Birthday" />
+                </div>
+
+                <div class="field field-full">
+                    <label for="profilePhone">Phone number <span class="label-optional">(read-only)</span></label>
+                    <input type="tel" id="profilePhone" value="@Model.PhoneNumber" readonly class="input-readonly tabular" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a asp-action="Index" class="btn btn-ghost">Back to home</a>
+                <button type="submit" class="btn btn-primary">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span class="btn-label">Save changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
