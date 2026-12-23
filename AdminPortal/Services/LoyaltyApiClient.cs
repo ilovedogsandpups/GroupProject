@@ -109,7 +109,9 @@ public class LoyaltyApiClient
 
     public async Task<List<RewardDto>> GetAllVouchersAsync(CancellationToken ct = default)
     {
+        
         using var response = await _http.GetAsync("/api/MemberVoucher/GetAllVoucher", ct);
+        
         var body = await response.Content.ReadAsStringAsync(ct);
 
         if (!response.IsSuccessStatusCode)
@@ -210,11 +212,12 @@ public class LoyaltyApiClient
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
         using var response = await _http.PostAsync("/api/ManageRewards/EditVoucher", content, ct);
         var body = await response.Content.ReadAsStringAsync(ct);
-
+        
         if (!response.IsSuccessStatusCode)
         {
             return (false, $"Failed to update voucher (HTTP {(int)response.StatusCode}): {TrimError(body)}");
         }
+        
 
         return (true, $"Voucher \"{payload.Name}\" updated.");
     }
@@ -274,6 +277,8 @@ public class LoyaltyApiClient
         {
             return (false, $"Failed to update reward (HTTP {(int)response.StatusCode}): {TrimError(body)}");
         }
+        Console.WriteLine($"[UPDATE DEBUG] Sending: {json}");
+Console.WriteLine($"[UPDATE DEBUG] HTTP {(int)response.StatusCode}: {body}");
 
         return (true, $"Reward \"{payload.Name}\" updated.");
     }

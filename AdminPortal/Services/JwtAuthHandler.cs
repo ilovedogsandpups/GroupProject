@@ -32,7 +32,6 @@ public class JwtAuthHandler : DelegatingHandler
                 : token.Trim();
 
             var preview = cleanToken.Length > 25 ? cleanToken[..25] + "..." : cleanToken;
-            Console.WriteLine($"[JWT DEBUG] {request.RequestUri} -> Sending token (len={cleanToken.Length}): {preview}");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cleanToken);
         }
 
